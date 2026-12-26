@@ -46,7 +46,10 @@ code{font-family:var(--mono);overflow-wrap:anywhere}
 header{background:var(--black);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 16px}
 header h1{font-size:20px;font-weight:900;line-height:1.2;flex:1}
 header button{background:#fff;color:var(--black)}
-#prog{font-size:14px}
+#prog{font-size:14px;white-space:nowrap}
+#help{min-width:44px}#help .w{display:none}
+@media(max-width:480px){header{gap:8px;padding:8px 12px}header button{padding:6px 10px}}
+@media(min-width:760px){#help .w{display:inline}#help .q{display:none}}
 .app{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
 main{display:flex;flex-direction:column}
 #menu{padding:16px;background:var(--bg);border-bottom:4px solid var(--black)}
@@ -60,9 +63,9 @@ main{display:flex;flex-direction:column}
 #menu li button::after{content:"";position:absolute;left:5px;top:50%;width:18px;height:18px;margin-top:-9px;border:4px solid var(--c);border-radius:50%;background:var(--bg)}
 #menu li.ok button::after{background:var(--c)}
 #menu li [aria-current]{font-weight:900;background:var(--soft)}
-@media(min-width:1000px){.app{grid-template-columns:264px minmax(0,1fr)}header{height:40px}#menu,#menu:not(.open){display:block;border:0;position:sticky;top:0;align-self:start;height:calc(100vh - 40px);height:calc(100dvh - 40px);overflow-y:auto}main{border-left:1px solid var(--line)}#mbtn{display:none}}
+@media(min-width:1000px){.app{grid-template-columns:264px minmax(0,1fr)}header{height:40px}header button{min-height:28px;padding:2px 12px;font-size:14px}#menu,#menu:not(.open){display:block;border:0;position:sticky;top:0;align-self:start;height:calc(100vh - 40px);height:calc(100dvh - 40px);overflow-y:auto}main{border-left:1px solid var(--line)}#mbtn{display:none}}
 </style>
-<header><h1>Git路線図</h1><span id="prog"></span><button id="mbtn" aria-expanded="false" aria-controls="menu">課題一覧</button></header>
+<header><h1>Git路線図</h1><span id="prog"></span><button id="help" aria-label="使い方"><span class="w">使い方</span><span class="q">?</span></button><button id="mbtn" aria-expanded="false" aria-controls="menu">課題一覧</button></header>
 <div class="app">
 <nav id="menu" aria-label="課題一覧"></nav>
 <main>
@@ -154,6 +157,19 @@ dialog .go{background:var(--ink);color:var(--bg)}
 </div>
 <footer>ブラウザの中だけで動く練習用のgitです。本物のリポジトリには影響しません。よく使うコマンドを再現していて、<code>rebase -i</code> や <code>add -p</code> などの対話モードには対応していません。使えるコマンドは <code>help</code> で確認できます。</footer>
 </main></div>
+<style>
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border-radius:0;background:none;overflow:hidden}
+#tour::backdrop{background:none}
+#spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px #000000b8;outline:3px solid var(--sign);transition:left .3s,top .3s,width .3s,height .3s}
+#spot.no{outline:0}
+#card{position:fixed;width:min(380px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:3px solid var(--sign);border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px #0006}
+#card h3{font:900 19px/1.35 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;margin-bottom:6px}
+#card p{font-size:15px;line-height:1.65}
+#card .row{margin-top:14px}#tc{flex:1;font-size:13px;color:var(--sub)}
+#card .go{background:var(--sign);color:var(--black)}
+#arr{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--sign);transform:rotate(45deg)}
+</style>
+<dialog id="tour" aria-labelledby="th" aria-describedby="tp"><div id="spot"></div><div id="arr"></div><div id="card"><div aria-live="polite"><h3 id="th"></h3><p id="tp"></p></div><div class="row"><span id="tc"></span><button id="tskip">スキップ</button><button id="tback">戻る</button><button class="go" id="tnext">次へ</button></div></div></dialog>
 <dialog id="dlg"><h3 id="dt"></h3><input id="dn" aria-label="ファイル名" placeholder="ファイル名（例: news.txt）"><textarea id="dx" rows="8" aria-label="ファイルの内容" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="row"><button class="go" id="ds">保存</button><button id="dc">キャンセル</button></div></dialog>
 
 <script id="engine">
@@ -658,6 +674,38 @@ function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
  $('log').innerHTML=S.log.map(([c,t])=>`<div class="${c}">${esc(t)||' '}</div>`).join('');$('log').scrollTop=1e6;
  drawMap();chips();save()}
 
+/* 使い方ガイド：対象を照らして、矢印つきの吹き出しで順に説明する */
+const TKEY='git-rosenzu-tour';let ti=0,tl=[];
+function tourSteps(){const sm=getComputedStyle($('mbtn')).display!=='none',one=S.m===all[0].id&&S.n===0,q=innerWidth<760?'「?」':'「使い方」';
+ const again=`この説明は、右上の${q}からいつでも見直せます。`;return[
+ ['Git路線図へようこそ','gitのコマンドを、実際に打ちながら学べる練習場です。本物のファイルには影響しないので、失敗しても大丈夫です。まず、画面の見方を紹介します。'],
+ ['課題','今やることが、上から順に並んでいます。赤い丸が、次にやることです。困ったら「ヒントを見る」、間違えたら「1つ戻す」を押します。','.sign'],
+ ['ファイル','お店のホームページを作っているファイルです。名前を押すと、中身を見たり書き換えたりできます。','#rest'],
+ ['作業ツリー','ファイルを書き換えると、まずここに出ます。まだ記録していない、作業中の変更です。','.two>div:first-child'],
+ ['ステージ','次に記録するファイルを置く場所です。git add を実行すると、作業ツリーからここへ移ります。','.two>div:last-child'],
+ ['コマンド入力欄','ここにgitのコマンドを打って、「実行」を押します。上の候補を順に押すだけでも組み立てられます。結果は、すぐ上の黒い画面に出ます。','#chips,#form'],
+ ['リポジトリ（コミットの履歴）','記録した変更がたまる場所です。git commit を実行すると、ステージの変更が新しい駅（コミット）になります。電車がいる駅が、今いる場所（HEAD）です。','#map,#info'],
+ ['課題一覧',`${sm?'このボタンで一覧が開きます。':''}課題は全部で${all.length-1}個あり、どれからでも始められます。クリアすると、丸が塗りつぶされます。`,sm?'#mbtn':'#menu'],
+ one?['さっそく始めましょう','まず、menu.txt を押して開きます。いちばん下の行に「プリン 400円」と書き足して、保存してください。'+again,'#rest [data-f="menu.txt"]']:['準備ができました','課題の続きに進みましょう。'+again]]}
+function tourBox(q){const r=[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect());return{l:Math.min(...r.map(b=>b.left)),t:Math.min(...r.map(b=>b.top)),r:Math.max(...r.map(b=>b.right)),b:Math.max(...r.map(b=>b.bottom))}}
+function tourPlace(scroll){if(!$('tour').open)return;const q=tl[ti][2],sp=$('spot').style,c=$('card'),W=document.documentElement.clientWidth,H=innerHeight,w=c.offsetWidth,h=c.offsetHeight,P=5,GAP=18,M=12;
+ const set=(x,y,side,ax,ay)=>{c.style.left=x+'px';c.style.top=y+'px';$('arr').hidden=!side;if(side){$('arr').style.left=ax+'px';$('arr').style.top=ay+'px'}},cl=(v,a,b)=>Math.max(a,Math.min(v,b));
+ $('spot').classList.toggle('no',!q);
+ if(!q){sp.left=W/2+'px';sp.top=H/2+'px';sp.width=sp.height='0px';set((W-w)/2,Math.max(M,(H-h)/2));return}
+ let b=tourBox(q);
+ if(scroll){const bh=b.b-b.t,need=bh+h+GAP+M*2;if(b.t<M||b.b>H-M||(b.b+GAP+h+M>H&&b.t-GAP-h<M)){if(getComputedStyle(document.querySelector(q)).position!=='sticky'){scrollTo({top:scrollY+b.t-Math.max(M,(H-need)/2+M),behavior:'instant'});b=tourBox(q)}}}
+ const l=Math.max(P,b.l-P),t=Math.max(P,b.t-P),r=Math.min(W-P,b.r+P),e=Math.min(H-P,b.b+P),mx=(l+r)/2,my=(t+e)/2;
+ sp.left=l+'px';sp.top=t+'px';sp.width=Math.max(0,r-l)+'px';sp.height=Math.max(0,e-t)+'px';
+ const x=cl(mx-w/2,M,W-w-M),y=cl(my-h/2,M,H-h-M),ax=cl(mx,x+24,x+w-24),ay=cl(my,y+24,y+h-24);
+ if(e+GAP+h+M<=H)set(x,e+GAP,1,ax,e+GAP);else if(t-GAP-h>=M)set(x,t-GAP-h,1,ax,t-GAP);
+ else if(r+GAP+w+M<=W)set(r+GAP,y,1,r+GAP,ay);else if(l-GAP-w>=M)set(l-GAP-w,y,1,l-GAP,ay);else set(x,H-h-M)}
+function tourGo(i){ti=i;const[a,b]=tl[i],z=tl.length-1;$('th').textContent=a;$('tp').innerHTML=jp(b);$('tc').textContent=`${i+1} / ${z+1}`;$('tback').hidden=!i;$('tskip').hidden=i===z;$('tnext').textContent=i===z?'始める':i?'次へ':'見方を見る';tourPlace(true);$('tnext').focus({preventScroll:true})}
+function tourOpen(){tl=tourSteps();$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').showModal();tourGo(0)}
+function tourFirst(){let seen=null;try{seen=localStorage.getItem(TKEY)}catch(e){}if(!seen)tourOpen()}
+$('tour').addEventListener('close',()=>{try{localStorage.setItem(TKEY,'1')}catch(e){}if(ti<tl.length-1)scrollTo({top:0,behavior:'instant'})});
+$('tour').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&ti<tl.length-1)tourGo(ti+1);else if(e.key==='ArrowLeft'&&ti)tourGo(ti-1);else return;e.preventDefault()});
+addEventListener('resize',()=>tourPlace(true));addEventListener('scroll',()=>tourPlace(),{passive:true});if(document.fonts)document.fonts.ready.then(()=>tourPlace(true));
+
 function openEd(p){edf=p;$('dt').textContent=p||'新しいファイル';$('dn').hidden=!!p;$('dn').value='';$('dx').value=p?S.s.wt[p]??'':'';$('dlg').showModal()}
 const put=t=>{const c=$('cmd');c.value=t;chips();$('chips').scrollLeft=0};
 document.addEventListener('click',e=>{const b=e.target.closest('button,.st');if(!b)return;const d=b.dataset;
@@ -667,6 +715,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.st');if(
  else if(d.c){const c=$('cmd'),v=c.value;let r;if(!v.trim())r=d.c;else if(/\s$/.test(v))r=v+d.c;else{const k=v.trim().split(/\s+/),l=k[k.length-1];r=d.c.startsWith(l)?v.slice(0,v.length-l.length)+d.c:v+' '+d.c}put(r+' ')}
  else switch(b.id){
  case'mbtn':b.setAttribute('aria-expanded',$('menu').classList.toggle('open'));break;
+ case'help':tourOpen();break;
+ case'tnext':if(ti<tl.length-1)tourGo(ti+1);else $('tour').close();break;
+ case'tback':tourGo(ti-1);break;
+ case'tskip':$('tour').close();break;
  case'hbtn':hint=!hint;render();break;
  case'undo':if(hist.length){[S.s,S.n]=JSON.parse(hist.pop());S.log.push(['n','1つ前の状態に戻しました。']);sel=null;render()}break;
  case'reset':begin(S.m);break;
@@ -688,7 +740,7 @@ function boot(d){let q=d&&d.S;if(!q)try{q=JSON.parse(localStorage.getItem(KEY))}
  S={m:all[0].id,s:null,n:0,log:[],clear:q&&q.clear||{}};begin(all[0].id)}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S,hist:hist.slice(-10),cmd:$('cmd').value}));
-if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+if(hot&&hot.ready)hot.ready(d=>{boot(d);tourFirst()});else{boot(hot&&hot.data);tourFirst()}
 }
 </script>
 </body>
