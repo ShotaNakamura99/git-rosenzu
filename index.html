@@ -28,7 +28,8 @@
 --mono:"M PLUS 1 Code",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;word-break:auto-phrase}
+.ln{display:block}.ph{display:inline-block}
 h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:700;background:var(--soft)}
@@ -79,6 +80,7 @@ main{display:flex;flex-direction:column}
 #hint{margin-top:10px;background:#fff;border-radius:6px;padding:10px 12px}
 #hint code{display:block;font-weight:600;margin-bottom:8px;white-space:pre-wrap}
 #win{background:var(--black);color:#fff;border-radius:8px;padding:14px 16px;grid-column:1/-1}
+#win p{max-width:none}
 #win h3{font-size:20px;line-height:1.3}
 #win .go{background:var(--sign);color:var(--black)}
 @media(min-width:760px){.sign{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -593,6 +595,9 @@ const $=i=>document.getElementById(i),G=Git,esc=x=>String(x).replace(/[&<>"']/g,
 const all=Missions.flatMap(g=>g.l),KEY='git-rosenzu';
 let S={m:all[0].id,s:null,n:0,log:[],clear:{}},hist=[],cmds=[],ci=0,sel=null,hint=false,edf=null;
 const M=()=>all.find(m=>m.id===S.m);
+/* 説明文を「。」ごとに1行にし、長い文は「、」の後か「「」の前で折り返しやすくする（かぎかっこの中と、短すぎる語の後では分けない） */
+const jp=t=>{let d=0,c='';const L=[[]];const cut=()=>{L[L.length-1].push(c);c=''};for(const x of t){if(x==='「'&&!d&&c.length>7)cut();c+=x;if(x==='「'||x==='（')d++;else if(x==='」'||x==='）')d--;if(d)continue;if(x==='。'){cut();L.push([])}else if(x==='、'&&c.length>5)cut()}
+ if(c)L[L.length-1].push(c);return L.filter(l=>l.length).map(l=>`<span class="ln">${l.map(q=>`<span class="ph">${esc(q)}</span>`).join('')}</span>`).join('')};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function begin(id){S.m=id;S.s=M().init();S.s.used={};S.n=0;S.log=[['n',id==='free'?'練習場を開きました。help で使えるコマンドが見られます。':'コマンドを入力するか、下の候補を押して組み立てます。']];hist=[];sel=null;hint=false;$('cmd').value='';render()}
 const snap=()=>{hist.push(JSON.stringify([S.s,S.n]));if(hist.length>60)hist.shift()};
@@ -639,12 +644,12 @@ function drawMap(){
 function chips(){$('chips').innerHTML=Suggest($('cmd').value,S.s,M(),sel).map(([q,l])=>`<button type="button" data-c="${esc(q)}">${esc(l)}</button>`).join('')}
 
 function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
- $('mt').textContent=m.t;$('ms').textContent=m.s;$('prog').textContent=`${Object.keys(S.clear).length} / ${all.length-1} クリア`;
+ $('mt').textContent=m.t;$('ms').innerHTML=jp(m.s);$('prog').textContent=`${Object.keys(S.clear).length} / ${all.length-1} クリア`;
  $('menu').innerHTML=Missions.map(g=>`<h3 style="--c:var(--c${g.c})">${g.g}</h3><ul style="--c:var(--c${g.c})">${g.l.map(q=>`<li class="${S.clear[q.id]?'ok':''}"><button data-m="${q.id}" ${q.id===S.m?'aria-current="true"':''}>${q.id==='free'?'練習場を開く':q.t}${S.clear[q.id]?'<span style="position:absolute;clip-path:inset(50%)">（クリア済み）</span>':''}</button></li>`).join('')}</ul>`).join('');
  $('steps').innerHTML=st.map((q,i)=>`<li class="${i<S.n?'ok':i===S.n?'now':''}">${esc(q.t)}</li>`).join('');
  $('hbtn').hidden=!st.length||done;$('hbtn').textContent=hint?'ヒントを閉じる':'ヒントを見る';$('undo').disabled=!hist.length;
  const q=st[S.n];$('hint').hidden=!hint||!q;if(hint&&q)$('hint').innerHTML=q.e?`<p style="margin:0 0 8px">下の「ファイル」から <code style="display:inline;margin:0">${esc(q.e.f)}</code> を開いて編集します。自動で済ませることもできます。</p><button class="go" id="auto">代わりに編集する</button>`:`<code>${esc(typeof q.h==='function'?q.h(s):q.h)}</code><button class="go" id="useq">入力欄に入れる</button>`;
- $('win').hidden=!done;if(done){const nx=all[all.findIndex(z=>z.id===S.m)+1];$('win').innerHTML=`<h3>できました</h3><p>${esc(m.k)}</p><div class="row"><button class="go" data-m="${nx.id}">次へ: ${esc(nx.t)}</button></div>`}
+ $('win').hidden=!done;if(done){const nx=all[all.findIndex(z=>z.id===S.m)+1];$('win').innerHTML=`<h3>できました</h3><p>${jp(m.k)}</p><div class="row"><button class="go" data-m="${nx.id}">次へ: ${esc(nx.t)}</button></div>`}
  const x=G.st(s),K={modified:'変更あり','new file':'新規',deleted:'削除'},F=(p,l)=>`<button class="f" data-f="${esc(p)}">${esc(p)}<span>${l}</span></button>`;
  $('fw').innerHTML=[...x.conf.map(p=>F(p,'コンフリクト中')),...x.unstaged.map(q=>F(q.p,K[q.k])),...x.untracked.map(p=>F(p,'新規、未登録'))].join('')||'<p class="none">なし</p>';
  $('fi').innerHTML=x.staged.map(q=>F(q.p,K[q.k])).join('')||'<p class="none">なし</p>';
