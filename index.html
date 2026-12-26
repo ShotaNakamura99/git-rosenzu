@@ -83,7 +83,7 @@ main{display:flex;flex-direction:column}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .sign button{background:#fff;color:var(--black)}.sign .go{background:var(--black);color:#fff}
 #hint{align-self:start;background:#fff;border-radius:8px;padding:12px 14px}
-#hint h3{font-size:14px;line-height:1.4;font-weight:900}
+#hint h3{font-size:17px;line-height:1.4;font-weight:900}#hint .num{display:table;background:var(--black);color:var(--sign);border-radius:6px;padding:2px 12px;margin-bottom:6px;font-size:20px}
 #hint p{margin:4px 0 0;font-size:15px;max-width:none}
 #hint h4{margin:10px 0 0;font-size:13px;color:#565c66}#hint h4+.cmdl{margin-top:4px}#hint .cmdl i{font-style:normal;color:var(--sign)}#hint dd code{font-weight:600;background:#ececec;border-radius:4px;padding:0 6px}
 #hint .cmdl{display:block;background:var(--black);color:#fff;border-radius:6px;padding:8px 12px;margin-top:10px;font-weight:600;white-space:pre-wrap}
@@ -491,6 +491,34 @@ return[
   {t:'.env が無視されるように、.gitignore を作る',e:ed('.gitignore',add('.env')),ok:s=>G.st(s).ignored.includes('.env')},
   {t:'.gitignore をコミットする',h:'git add .gitignore && git commit -m ".gitignoreを追加"',ok:s=>has(G.ht(s),'menu.txt','レモンスカッシュ')&&G.ht(s)['.gitignore']!==undefined&&G.ht(s)['.env']===undefined&&s.wt['.env']!==undefined&&G.st(s).ignored.includes('.env')}],
  k:'編集して、選んで、記録する。この流れが、gitを使う作業の基本です。秘密のファイルは、最初に .gitignore へ書いておくと安心です。'}]},
+{g:'やり直す',c:2,l:[
+{id:'restore',t:'編集とaddを取り消す',s:'style.css を試しにいじったら崩れてしまいました。さらに、個人用の memo.txt まで add しています。どちらもコミットする前に取り消します。',msg:'',
+ init:()=>{const s=start();w(s,'style.css','body { color: ??? }');w(s,'memo.txt','牛乳を買う');r(s,'git add memo.txt');return s},st:[
+ {t:'memo.txt をステージから降ろす（ファイルは残す）',w:'add を取り消します。--staged を付けると、ステージから降りるだけで、ファイルの中身は変わりません。',h:'git restore --staged memo.txt',ok:s=>s.idx['memo.txt']===undefined&&s.wt['memo.txt']!==undefined},
+ {t:'style.css を元の内容に戻す',w:'今度は --staged を付けません。ファイルの中身が、最後に記録したときの内容に戻ります。戻す前の編集は消えるので注意します。',h:'git restore style.css',ok:s=>s.wt['style.css']===CSS&&s.idx['style.css']===CSS&&s.idx['memo.txt']===undefined&&s.wt['memo.txt']!==undefined}],
+ k:'--staged を付けるとaddの取り消し、付けないと編集の取り消しです。付けないほうは編集内容が消えて戻せないので、先に git diff で確認します。'},
+{id:'amend',t:'直前のコミットを直す',s:'コミットした直後に、メッセージの誤字と、menu.txt の入れ忘れに気づきました。まだpush（みんなで共有する場所に送ること）をしていないので、コミットを作り直します。',msg:'クリームソーダを追加',
+ init:()=>{const s=start();ci(s,'クリームソーダを追可',{'index.html':add('<p>クリームソーダ始めました</p>')});w(s,'menu.txt',add('クリームソーダ 680円'));return s},st:[
+ {t:'入れ忘れた menu.txt を add する',w:'まず、入れ忘れた menu.txt をステージに載せます。',h:'git add menu.txt',ok:s=>has(s.idx,'menu.txt','ソーダ')},
+ {t:'直前のコミットを正しいメッセージで作り直す',w:'--amend を付けると、新しいコミットを増やさずに、直前のコミットを作り直します。ステージの変更も一緒に入ります。',h:'git commit --amend -m "クリームソーダを追加"',ok:s=>{const c=H(s);return has(c.t,'menu.txt','ソーダ')&&has(c.t,'index.html','ソーダ')&&!c.m.includes('追可')&&!ms(s,'main').some(m=>m.includes('追可'))}}],
+ k:'amendは直前のコミットを新しいコミットに置き換えます。ハッシュが変わるので、すでにpushしてほかの人が使っているコミットには使いません。'},
+{id:'revert',t:'公開済みの変更を打ち消す',s:'ブレンドが4500円になるコミットを、すでにpushしていました。ほかの人も使っている履歴は消さずに、間違いだけを打ち消します。',msg:'',
+ init:()=>{const s=start(true);ci(s,'ブレンドを値上げ',{'menu.txt':rep('450円','4500円')});ci(s,'アクセス案内を追加',{'index.html':add('<p>駅から徒歩3分</p>')});r(s,'git push');return s},st:[
+ {t:'間違えたコミットを探す',w:'これまでのコミットを一覧にして、「ブレンドを値上げ」を探します。行の先頭にある英数字が、コミットの番号（ハッシュ）です。',h:'git log --oneline',ok:s=>s.used.log||s.used.show},
+ {t:'「ブレンドを値上げ」を打ち消すコミットを作る',w:'revert は、履歴を消さずに「逆の変更」をするコミットを足します。打ち消したいコミットの番号を指定します。',h:s=>'git revert '+find(s,'ブレンドを値上げ'),ok:s=>has(T(s,'main'),'menu.txt','ブレンド 450円')&&ms(s,'main').includes('ブレンドを値上げ')},
+ {t:'リモートに送る',w:'打ち消しのコミットを、リモート（みんなで共有している場所）に送ります。',h:'git push',ok:s=>s.rem.main===s.br.main&&has(T(s,'main'),'menu.txt','ブレンド 450円')&&has(T(s,'main'),'index.html','徒歩3分')&&ms(s,'main').includes('ブレンドを値上げ')}],
+ k:'使い分けの目安は「pushしたかどうか」です。push前なら reset や amend、push後なら revert を使うと、ほかの人の手元と食い違いません。'},
+{id:'reflog',t:'消したコミットを取り戻す',s:'reset --hard で戻りすぎて、季節のケーキのコミットが2つとも履歴から消えました。路線図には薄く残っています。元の状態に戻します。',msg:'',
+ init:()=>{const s=start();ci(s,'いちごのタルトを追加',{'cake.txt':'いちごのタルト 620円'});ci(s,'栗のモンブランを追加',{'cake.txt':add('栗のモンブラン 640円')});r(s,'git reset --hard HEAD~2');s.used={};return s},st:[
+ {t:'HEADが動いた記録を見る',w:'reflog には、自分が今までいた場所が全部残っています。上の行ほど新しい記録です。',h:'git reflog',ok:s=>s.used.reflog},
+ {t:'resetする前のコミットに戻る',w:'HEAD は「今いる場所」、HEAD@{1} は「1回前にいた場所」という意味です。reset する前の場所なので、そこへ戻ればコミットが復活します。',h:'git reset --hard HEAD@{1}',ok:s=>ms(s,s.head.b).includes('栗のモンブランを追加')}],
+ k:'コミットしたものは、履歴から外れてもしばらく残り、git reflog で探せます（初期設定では到達できないコミットは約30日）。一度もコミットしていない編集は対象外なので、こまめなコミットが保険になります。'},
+{id:'p-undo',p:1,t:'朝の失敗を片付ける',s:'片付けたいことが3つあります。個人用の memo.txt を add してしまいました。直前のコミットのメッセージに誤字がありますが、まだpushしていません。カフェラテが5200円になるコミットは、すでにpush済みです。',msg:'アクセス案内を追加',
+ init:()=>{const s=start(true);ci(s,'カフェラテを値上げ',{'menu.txt':rep('520円','5200円')});r(s,'git push');ci(s,'アクセス案内を追可',{'index.html':add('<p>駅から徒歩3分</p>')});w(s,'memo.txt','牛乳を買う');r(s,'git add memo.txt');return s},st:[
+  {t:'memo.txt をステージから降ろす（ファイルは残す）',h:'git restore --staged memo.txt',ok:s=>s.idx['memo.txt']===undefined&&s.wt['memo.txt']!==undefined},
+  {t:'直前のコミットのメッセージを「アクセス案内を追加」に直す',h:'git commit --amend -m "アクセス案内を追加"',ok:s=>ms(s,'main').includes('アクセス案内を追加')&&!ms(s,'main').some(m=>m.includes('追可'))},
+  {t:'「カフェラテを値上げ」を、履歴を消さずに打ち消す',h:s=>'git revert '+find(s,'カフェラテを値上げ'),ok:s=>has(T(s,'main'),'menu.txt','カフェラテ 520円')&&has(T(s,'main'),'index.html','徒歩3分')&&T(s,'main')['memo.txt']===undefined&&s.wt['memo.txt']!==undefined&&G.isAnc(s,s.rem.main,s.br.main)&&ms(s,'main').includes('アクセス案内を追加')&&!ms(s,'main').some(m=>m.includes('追可'))}],
+ k:'コミット前なら restore、push前なら amend や reset、push後なら revert。「どこまで進んだか」で、使うコマンドを選びます。'}]},
 {g:'枝分かれして進める',c:1,l:[
 {id:'branch',t:'ブランチを作って作業する',s:'テイクアウトの案内を試作します。完成するまで本番用の main を汚さないように、専用のブランチで進めて最後に取り込みます。',msg:'テイクアウトの案内を追加',br:'feature/takeout',
  init:()=>start(),st:[
@@ -513,6 +541,12 @@ return[
  {t:'直したことをgitに伝える',w:'直し終わったファイルを add すると、「ここは解決した」とgitに伝わります。',h:'git add index.html',ok:s=>has(s.idx,'index.html','8:00-22:00')&&!s.conf.length},
  {t:'マージを完了する',w:'最後にコミットすると、止まっていたマージが完了します。',h:'git commit -m "営業時間を8時から22時に統一"',ok:s=>!s.op&&has(T(s,'main'),'index.html','8:00-22:00')&&!G.marks(T(s,'main')['index.html'])&&ms(s,'main').includes('夜の営業を始める')}],
  k:'コンフリクトは故障ではなく、gitからの「どちらが正しいか決めてください」という質問です。<<<<<<< の下が自分側、======= の下が相手側です。混乱したら git merge --abort で始める前に戻れます。'},
+{id:'wrong',t:'間違えてmainにコミットした',s:'新しいブランチを作るつもりが、main に直接コミットしていました。まだpushしていません。コミットを feature/morning に移し、main は元に戻します。',msg:'',br:'feature/morning',
+ init:()=>{const s=start(true);ci(s,'モーニングを追加',{'menu.txt':add('モーニング 600円')});return s},st:[
+ {t:'今の場所に feature/morning の名札を付ける',w:'今いるコミットに、新しいブランチの名札を付けます。名札があれば、main を戻してもコミットは失われません。',h:'git branch feature/morning',ok:s=>ms(s,'feature/morning').includes('モーニングを追加')},
+ {t:'main を1つ前に戻す',w:'main の位置を1つ前に戻します。1つ前のコミットは HEAD~1 と書きます。HEAD は「今いる場所」、~1 は「1つ前」という意味です。',h:'git reset --hard HEAD~1',ok:s=>s.br.main===s.rem.main&&ms(s,'feature/morning').includes('モーニングを追加')},
+ {t:'feature/morning に移動して続ける',w:'コミットは feature/morning に残っています。移動すると、モーニングの行が戻ってきます。',h:'git switch feature/morning',ok:s=>on(s,'feature/morning')&&s.br.main===s.rem.main&&has(T(s,'feature/morning'),'menu.txt','モーニング')}],
+ k:'先に名札を付けておけば、main を戻してもコミットは失われません。reset --hard は未コミットの編集も消すので、実行前に git status で確認します。'},
 {id:'p-branch',p:1,t:'冬のメニューをまとめる',s:'feature/ginger で、しょうが湯のページを作っていました。その間に main には、ホットチョコが追加されています。書きかけの案内を仕上げて、両方の商品が載ったメニューを main に作ります。',msg:{'index.html':'冬のメニューの案内を追加','menu.txt':'冬のメニューをまとめる'},
  init:()=>{const s=start();r(s,'git switch -c feature/ginger');ci(s,'しょうが湯を追加',{'menu.txt':add('しょうが湯 480円')});r(s,'git switch main');ci(s,'ホットチョコを追加',{'menu.txt':add('ホットチョコ 580円')});r(s,'git switch feature/ginger');w(s,'index.html',add('<p>冬のメニュー始めました</p>'));return s},st:[
   {t:'書きかけの index.html をコミットする',h:'git commit -am "冬のメニューの案内を追加"',ok:s=>has(T(s,'feature/ginger'),'index.html','冬のメニュー')||has(T(s,'main'),'index.html','冬のメニュー')},
@@ -521,40 +555,6 @@ return[
   {t:'直したことを伝えて、マージを完了する',h:'git add menu.txt && git commit -m "冬のメニューをまとめる"',ok:s=>!s.op&&['しょうが湯','ホットチョコ'].every(x=>has(T(s,'main'),'menu.txt',x))},
   {t:'使い終わった feature/ginger を消す',h:'git branch -d feature/ginger',ok:s=>!s.op&&!s.br['feature/ginger']&&['しょうが湯','ホットチョコ'].every(x=>has(T(s,'main'),'menu.txt',x))&&!G.marks(T(s,'main')['menu.txt'])&&has(T(s,'main'),'index.html','冬のメニュー')}],
  k:'コンフリクトが起きても、「開いて直す、addする、commitする」の3つで必ず進められます。どちらかを選ぶだけでなく、両方を残すこともできます。'}]},
-{g:'やり直す',c:2,l:[
-{id:'restore',t:'編集とaddを取り消す',s:'style.css を試しにいじったら崩れてしまいました。さらに、個人用の memo.txt まで add しています。どちらもコミットする前に取り消します。',msg:'',
- init:()=>{const s=start();w(s,'style.css','body { color: ??? }');w(s,'memo.txt','牛乳を買う');r(s,'git add memo.txt');return s},st:[
- {t:'memo.txt をステージから降ろす（ファイルは残す）',w:'add を取り消します。--staged を付けると、ステージから降りるだけで、ファイルの中身は変わりません。',h:'git restore --staged memo.txt',ok:s=>s.idx['memo.txt']===undefined&&s.wt['memo.txt']!==undefined},
- {t:'style.css を元の内容に戻す',w:'今度は --staged を付けません。ファイルの中身が、最後に記録したときの内容に戻ります。戻す前の編集は消えるので注意します。',h:'git restore style.css',ok:s=>s.wt['style.css']===CSS&&s.idx['style.css']===CSS&&s.idx['memo.txt']===undefined&&s.wt['memo.txt']!==undefined}],
- k:'--staged を付けるとaddの取り消し、付けないと編集の取り消しです。付けないほうは編集内容が消えて戻せないので、先に git diff で確認します。'},
-{id:'amend',t:'直前のコミットを直す',s:'コミットした直後に、メッセージの誤字と、menu.txt の入れ忘れに気づきました。まだpushしていないので、コミットを作り直します。',msg:'クリームソーダを追加',
- init:()=>{const s=start();ci(s,'クリームソーダを追可',{'index.html':add('<p>クリームソーダ始めました</p>')});w(s,'menu.txt',add('クリームソーダ 680円'));return s},st:[
- {t:'入れ忘れた menu.txt を add する',w:'まず、入れ忘れた menu.txt をステージに載せます。',h:'git add menu.txt',ok:s=>has(s.idx,'menu.txt','ソーダ')},
- {t:'直前のコミットを正しいメッセージで作り直す',w:'--amend を付けると、新しいコミットを増やさずに、直前のコミットを作り直します。ステージの変更も一緒に入ります。',h:'git commit --amend -m "クリームソーダを追加"',ok:s=>{const c=H(s);return has(c.t,'menu.txt','ソーダ')&&has(c.t,'index.html','ソーダ')&&!c.m.includes('追可')&&!ms(s,'main').some(m=>m.includes('追可'))}}],
- k:'amendは直前のコミットを新しいコミットに置き換えます。ハッシュが変わるので、すでにpushしてほかの人が使っているコミットには使いません。'},
-{id:'wrong',t:'間違えてmainにコミットした',s:'新しいブランチを作るつもりが、main に直接コミットしていました。まだpushしていません。コミットを feature/morning に移し、main は元に戻します。',msg:'',br:'feature/morning',
- init:()=>{const s=start(true);ci(s,'モーニングを追加',{'menu.txt':add('モーニング 600円')});return s},st:[
- {t:'今の場所に feature/morning の名札を付ける',w:'今いるコミットに、新しいブランチの名札を付けます。名札があれば、main を戻してもコミットは失われません。',h:'git branch feature/morning',ok:s=>ms(s,'feature/morning').includes('モーニングを追加')},
- {t:'main を1つ前に戻す',w:'main の位置を1つ前に戻します。1つ前のコミットは HEAD~1 と書きます。HEAD は「今いる場所」、~1 は「1つ前」という意味です。',h:'git reset --hard HEAD~1',ok:s=>s.br.main===s.rem.main&&ms(s,'feature/morning').includes('モーニングを追加')},
- {t:'feature/morning に移動して続ける',w:'コミットは feature/morning に残っています。移動すると、モーニングの行が戻ってきます。',h:'git switch feature/morning',ok:s=>on(s,'feature/morning')&&s.br.main===s.rem.main&&has(T(s,'feature/morning'),'menu.txt','モーニング')}],
- k:'先に名札を付けておけば、main を戻してもコミットは失われません。reset --hard は未コミットの編集も消すので、実行前に git status で確認します。'},
-{id:'revert',t:'公開済みの変更を打ち消す',s:'ブレンドが4500円になるコミットを、すでにpushしていました。ほかの人も使っている履歴は消さずに、間違いだけを打ち消します。',msg:'',
- init:()=>{const s=start(true);ci(s,'ブレンドを値上げ',{'menu.txt':rep('450円','4500円')});ci(s,'アクセス案内を追加',{'index.html':add('<p>駅から徒歩3分</p>')});r(s,'git push');return s},st:[
- {t:'間違えたコミットを探す',w:'これまでのコミットを一覧にして、「ブレンドを値上げ」を探します。行の先頭にある英数字が、コミットの番号（ハッシュ）です。',h:'git log --oneline',ok:s=>s.used.log||s.used.show},
- {t:'「ブレンドを値上げ」を打ち消すコミットを作る',w:'revert は、履歴を消さずに「逆の変更」をするコミットを足します。打ち消したいコミットの番号を指定します。',h:s=>'git revert '+find(s,'ブレンドを値上げ'),ok:s=>has(T(s,'main'),'menu.txt','ブレンド 450円')&&ms(s,'main').includes('ブレンドを値上げ')},
- {t:'リモートに送る',w:'打ち消しのコミットを、リモート（みんなで共有している場所）に送ります。',h:'git push',ok:s=>s.rem.main===s.br.main&&has(T(s,'main'),'menu.txt','ブレンド 450円')&&has(T(s,'main'),'index.html','徒歩3分')&&ms(s,'main').includes('ブレンドを値上げ')}],
- k:'使い分けの目安は「pushしたかどうか」です。push前なら reset や amend、push後なら revert を使うと、ほかの人の手元と食い違いません。'},
-{id:'reflog',t:'消したコミットを取り戻す',s:'reset --hard で戻りすぎて、季節のケーキのコミットが2つとも履歴から消えました。路線図には薄く残っています。元の状態に戻します。',msg:'',
- init:()=>{const s=start();ci(s,'いちごのタルトを追加',{'cake.txt':'いちごのタルト 620円'});ci(s,'栗のモンブランを追加',{'cake.txt':add('栗のモンブラン 640円')});r(s,'git reset --hard HEAD~2');s.used={};return s},st:[
- {t:'HEADが動いた記録を見る',w:'reflog には、自分が今までいた場所が全部残っています。上の行ほど新しい記録です。',h:'git reflog',ok:s=>s.used.reflog},
- {t:'resetする前のコミットに戻る',w:'HEAD@{1} は「1回前にいた場所」です。reset する前の場所なので、そこへ戻ればコミットが復活します。',h:'git reset --hard HEAD@{1}',ok:s=>ms(s,s.head.b).includes('栗のモンブランを追加')}],
- k:'コミットしたものは、履歴から外れてもしばらく残り、git reflog で探せます（初期設定では到達できないコミットは約30日）。一度もコミットしていない編集は対象外なので、こまめなコミットが保険になります。'},
-{id:'p-undo',p:1,t:'朝の失敗を片付ける',s:'片付けたいことが3つあります。個人用の memo.txt を add してしまいました。直前のコミットのメッセージに誤字がありますが、まだpushしていません。カフェラテが5200円になるコミットは、すでにpush済みです。',msg:'アクセス案内を追加',
- init:()=>{const s=start(true);ci(s,'カフェラテを値上げ',{'menu.txt':rep('520円','5200円')});r(s,'git push');ci(s,'アクセス案内を追可',{'index.html':add('<p>駅から徒歩3分</p>')});w(s,'memo.txt','牛乳を買う');r(s,'git add memo.txt');return s},st:[
-  {t:'memo.txt をステージから降ろす（ファイルは残す）',h:'git restore --staged memo.txt',ok:s=>s.idx['memo.txt']===undefined&&s.wt['memo.txt']!==undefined},
-  {t:'直前のコミットのメッセージを「アクセス案内を追加」に直す',h:'git commit --amend -m "アクセス案内を追加"',ok:s=>ms(s,'main').includes('アクセス案内を追加')&&!ms(s,'main').some(m=>m.includes('追可'))},
-  {t:'「カフェラテを値上げ」を、履歴を消さずに打ち消す',h:s=>'git revert '+find(s,'カフェラテを値上げ'),ok:s=>has(T(s,'main'),'menu.txt','カフェラテ 520円')&&has(T(s,'main'),'index.html','徒歩3分')&&T(s,'main')['memo.txt']===undefined&&s.wt['memo.txt']!==undefined&&G.isAnc(s,s.rem.main,s.br.main)&&ms(s,'main').includes('アクセス案内を追加')&&!ms(s,'main').some(m=>m.includes('追可'))}],
- k:'コミット前なら restore、push前なら amend や reset、push後なら revert。「どこまで進んだか」で、使うコマンドを選びます。'}]},
 {g:'作業を切り替える',c:3,l:[
 {id:'stash',t:'作業を中断して急ぎの修正をする',s:'パフェのページを編集している途中で「電話番号が違う。すぐ直して」と連絡が来ました。書きかけの変更をしまい、main を直してから続きに戻ります。',msg:'電話番号を修正',
  init:()=>{const s=start();r(s,'git switch -c feature/parfait');ci(s,'パフェを追加',{'menu.txt':add('チョコパフェ 780円')});w(s,'menu.txt',add('抹茶パフェ（書きかけ）'));return s},st:[
@@ -715,7 +715,7 @@ function drawMap(){
  tips.push([null,G.hid(s)]);for(const c of[...L].reverse())if(live.has(c.id)||rl.has(c.id))tips.push([null,c.id]);for(const c of[...L].reverse())tips.push([null,c.id]);
  for(const[n,t]of tips){if(!t||ch.has(t))continue;const ids=[];let id=t;while(id&&!ch.has(id)){ids.unshift(id);id=s.commits[id].p[0]}
   const nm=n||s.commits[t].b,lost=!live.has(t)&&!rl.has(t);let a=id?ix.get(id):-1,z=ix.get(t);for(const c of L)if(c.p.includes(t)&&!ids.includes(c.id))z=Math.max(z,ix.get(c.id));
-  const par=id&&ch.get(id);let row;if(par&&!lost&&par.nm===nm&&par.ids[par.ids.length-1]===id&&!(rows[par.row]||[]).some(q=>q!==par.iv&&q[0]<=z&&q[1]>=a)){row=par.row}
+  const par=id&&ch.get(id);let row;if(par&&par.nm===nm&&par.ids[par.ids.length-1]===id&&!(rows[par.row]||[]).some(q=>q!==par.iv&&q[0]<=z&&q[1]>=a)){row=par.row}
   else{row=chains.length?1:0;while((rows[row]||[]).some(q=>q[0]<=z&&q[1]>=a))row++}
   const c={nm,ids,row,iv:[a,z],col:col(nm)};(rows[row]=rows[row]||[]).push(c.iv);chains.push(c);for(const i of ids)ch.set(i,c)}
  const tags=new Map(),pt=(id,o)=>{if(!id)return;(tags.get(id)||tags.set(id,[]).get(id)).push(o)};
@@ -744,7 +744,7 @@ function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
  $('cl').hidden=!st.length;$('cl').innerHTML=m.p?'ここまでに学んだコマンドを、自分で選んで使います。':'覚えるコマンド: '+[...new Set(st.filter(z=>z.h).flatMap(z=>Explain(H(z)).map(e=>e.rows[0][0])))].map(z=>`<code>${esc(z)}</code>`).join('');
  $('hbtn').hidden=!st.length||done||learn;$('hbtn').textContent=['ヒントを見る','答えを見る','ヒントを閉じる'][lv];$('undo').disabled=!hist.length;
  $('hint').hidden=!show;if(show){const R=e=>`<dl>${e.rows.map(([a,b,o])=>`<dt>${esc(a)}</dt><dd>${o?`<code>${esc(o)}</code> `:''}${esc(b)}</dd>`).join('')}</dl>`,full=learn||lv>1,nw=q.e&&s.wt[q.e.f]===undefined;
-  $('hint').innerHTML=`<h3>${learn?`ステップ${S.n+1}: `+esc(q.t):lv>1?'答え':'ヒント'}</h3>`+(q.w?`<p>${jp(q.w)}</p>`:'')+(q.e?`${q.w?'':nw?`<p>「ファイルの新規作成」で ${esc(q.e.f)} を作ります。</p>`:`<p>「ファイル」から ${esc(q.e.f)} を開いて編集し、保存します。</p>`}<div class="row">${nw?'<button class="go" id="newf2">ファイルの新規作成</button>':`<button class="go" data-f="${esc(q.e.f)}">${esc(q.e.f)} を開く</button>`}${full?'<button id="auto" style="background:var(--soft2,#ececec)">'+(nw?'代わりに作成する':'代わりに編集する')+'</button>':''}</div>`
+  $('hint').innerHTML=`<h3>${learn?`<span class="num">ステップ${S.n+1}</span>`+esc(q.t):lv>1?'答え':'ヒント'}</h3>`+(q.w?`<p>${jp(q.w)}</p>`:'')+(q.e?`${q.w?'':nw?`<p>「ファイルの新規作成」で ${esc(q.e.f)} を作ります。</p>`:`<p>「ファイル」から ${esc(q.e.f)} を開いて編集し、保存します。</p>`}<div class="row">${nw?'<button class="go" id="newf2">ファイルの新規作成</button>':`<button class="go" data-f="${esc(q.e.f)}">${esc(q.e.f)} を開く</button>`}${full?'<button id="auto" style="background:var(--soft2,#ececec)">'+(nw?'代わりに作成する':'代わりに編集する')+'</button>':''}</div>`
    :learn?Explain(H(q)).map(e=>`<h4>コマンドの書き方</h4><code class="cmdl">${esc(e.syn).replace(/(&#34;)?(&#60;.*?&#62;|\[.*?\])(&#34;)?/g,(_,a='',b,c='')=>`<span style="white-space:nowrap">${a}<i>${b}</i>${c}</span>`)}</code>${R({rows:e.srows})}`).join('')
    :full?Explain(H(q)).map(e=>`<code class="cmdl">${esc(e.c)}</code>${R(e)}`).join('')
    :`<p>使うコマンドは${Explain(H(q)).length>1?'、順番に次のとおり':'次のもの'}です。</p>`+Explain(H(q)).map(e=>R({rows:e.rows.slice(0,1)})).join(''))}
@@ -764,7 +764,7 @@ const TKEY='git-rosenzu-tour';let ti=0,tl=[];
 function tourSteps(){const sm=getComputedStyle($('mbtn')).display!=='none',one=S.m===all[0].id&&S.n===0,q=innerWidth<760?'「?」':'「使い方」';
  const again=`この説明は、右上の${q}からいつでも見直せます。`;return[
  ['Git路線図へようこそ','gitのコマンドを、実際に打ちながら学べる練習場です。本物のファイルには影響しないので、失敗しても大丈夫です。まず、画面の見方を紹介します。'],
- ['課題','今やることが、上から順に並んでいます。赤い丸が、次にやることです。白い枠には、使うコマンドの書き方と意味が出ます。間違えたら「1つ戻す」で戻せます。',innerWidth<760?'#todo'+($('hint').hidden||$('todo').offsetHeight+$('hint').offsetHeight>innerHeight-340?'':',#hint'):'.sign'],
+ ['課題','今やることが、上から順に並んでいます。赤い丸が、次にやることです。白い枠には、使うコマンドの書き方と意味が出ます。間違えたら「1つ戻す」で戻せます。',innerWidth<760?'#todo'+($('hint').hidden||$('todo').offsetHeight+$('hint').offsetHeight>innerHeight-340?'':',#hint'):document.querySelector('.sign').offsetHeight>innerHeight-330?'#todo':'.sign'],
  ['ファイル','お店のホームページを作っているファイルです。名前を押すと、中身を見たり書き換えたりできます。新しく作るときは「ファイルの新規作成」を押します。','#rest'],
  ['作業ツリー','ファイルを書き換えると、まずここに出ます。まだ記録していない、作業中の変更です。','.two>div:first-child'],
  ['ステージ','次に記録するファイルを置く場所です。git add を実行すると、作業ツリーからここへ移ります。','.two>div:last-child'],
