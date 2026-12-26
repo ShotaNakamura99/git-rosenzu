@@ -28,7 +28,7 @@
 --mono:"M PLUS 1 Code",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:700;background:var(--soft)}
@@ -46,7 +46,8 @@ header{background:var(--black);color:#fff;display:flex;align-items:center;gap:12
 header h1{font-size:20px;font-weight:900;line-height:1.2;flex:1}
 header button{background:#fff;color:var(--black)}
 #prog{font-size:14px}
-.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.app{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+main{display:flex;flex-direction:column}
 #menu{padding:16px;background:var(--bg);border-bottom:4px solid var(--black)}
 #menu:not(.open){display:none}
 #menu h3{font-size:15px;margin:14px 0 2px;color:var(--c)}
@@ -58,7 +59,7 @@ header button{background:#fff;color:var(--black)}
 #menu li button::after{content:"";position:absolute;left:5px;top:50%;width:18px;height:18px;margin-top:-9px;border:4px solid var(--c);border-radius:50%;background:var(--bg)}
 #menu li.ok button::after{background:var(--c)}
 #menu li [aria-current]{font-weight:900;background:var(--soft)}
-@media(min-width:1000px){.app{grid-template-columns:264px minmax(0,1fr)}#menu,#menu:not(.open){display:block;border:0;border-right:1px solid var(--line)}#mbtn{display:none}}
+@media(min-width:1000px){.app{grid-template-columns:264px minmax(0,1fr)}header{height:40px}#menu,#menu:not(.open){display:block;border:0;position:sticky;top:0;align-self:start;height:calc(100vh - 40px);height:calc(100dvh - 40px);overflow-y:auto}main{border-left:1px solid var(--line)}#mbtn{display:none}}
 </style>
 <header><h1>Git路線図</h1><span id="prog"></span><button id="mbtn" aria-expanded="false" aria-controls="menu">課題一覧</button></header>
 <div class="app">
@@ -104,11 +105,11 @@ header button{background:#fff;color:var(--black)}
 <div id="info"></div>
 
 <style>
-.desk{display:grid;grid-template-columns:minmax(0,1fr)}
+.desk{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
 @media(min-width:760px){.desk{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 .term{background:var(--term);color:#e9edf1;display:flex;flex-direction:column}
-#log{height:200px;overflow:auto;padding:12px 16px;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-@media(min-width:760px){#log{height:300px}}
+#log{flex:1 0 200px;contain:size;overflow:auto;padding:12px 16px;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:760px){#log{flex-basis:300px}}
 #log .c{color:#fff;font-weight:600;margin-top:8px}#log .e{color:#ff9b8e}#log .n{color:#ffd400;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500}#log .p{color:#7fe0ac}#log .m{color:#ff9b8e}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:6px 16px}
 #chips button{flex:none;background:#333b45;color:#fff;font:14px var(--mono);padding:4px 12px}
