@@ -83,7 +83,7 @@ main{display:flex;flex-direction:column}
 #hint{align-self:start;background:#fff;border-radius:8px;padding:12px 14px}
 #hint h3{font-size:14px;line-height:1.4;font-weight:900}
 #hint p{margin:4px 0 0;font-size:15px;max-width:none}
-#hint .cr{display:flex;gap:8px;align-items:stretch;margin-top:10px}#hint .cr .cmdl{flex:1;margin:0;display:flex;align-items:center}#hint .cr button{flex:none;font-size:14px;padding:4px 12px;background:var(--sign);color:var(--black)}
+#hint h4{margin:10px 0 0;font-size:13px;color:#565c66}#hint h4+.cmdl{margin-top:4px}#hint .cmdl i{font-style:normal;color:var(--sign)}#hint dd code{font-weight:600;background:#ececec;border-radius:4px;padding:0 6px}
 #hint .cmdl{display:block;background:var(--black);color:#fff;border-radius:6px;padding:8px 12px;margin-top:10px;font-weight:600;white-space:pre-wrap}
 #hint dl{display:grid;grid-template-columns:fit-content(48%) minmax(0,1fr);gap:3px 14px;margin:8px 0 0;font-size:14px;line-height:1.5}
 #hint dt{font:600 14px/1.5 var(--mono);overflow-wrap:anywhere}#hint dd{margin:0}
@@ -148,6 +148,7 @@ form [type=submit]{background:var(--sign);color:var(--black)}
 .none{font-size:14px;color:var(--sub);margin-top:6px}
 #rest{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center;font-size:14px}
 #rest button{font:14px var(--mono)}
+#rest .nf{flex-basis:100%;margin-top:4px}#rest .nf button{font:700 14px "Zen Kaku Gothic New","Hiragino Sans",sans-serif;background:none;border:2px dashed var(--sub)}
 #extra{font-size:14px;color:var(--sub);margin-top:12px}#extra p{margin-top:2px}
 footer{background:var(--black);color:#fff;padding:14px clamp(16px,3vw,32px);font-size:14px}
 dialog{border:0;border-radius:10px;padding:18px;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
@@ -182,7 +183,7 @@ dialog .go{background:var(--ink);color:var(--bg)}
 #arr{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--sign);transform:rotate(45deg)}
 </style>
 <dialog id="tour" aria-labelledby="th" aria-describedby="tp"><div id="spot"></div><div id="arr"></div><div id="card"><div aria-live="polite"><h3 id="th"></h3><p id="tp"></p></div><div class="row"><span id="tc"></span><button id="tskip">スキップ</button><button id="tback">戻る</button><button class="go" id="tnext">次へ</button></div></div></dialog>
-<dialog id="dlg"><h3 id="dt"></h3><p id="dh" style="font-size:15px;margin-top:4px"></p><input id="dn" aria-label="ファイル名" placeholder="ファイル名（例: news.txt）"><textarea id="dx" rows="8" aria-label="ファイルの内容" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="row"><button class="go" id="ds">保存</button><button id="dc">キャンセル</button></div></dialog>
+<dialog id="dlg"><h3 id="dt"></h3><p id="dh" style="font-size:15px;margin-top:4px"></p><input id="dn" aria-label="ファイル名" placeholder="ファイル名（例: news.txt）"><textarea id="dx" rows="8" aria-label="ファイルの内容" placeholder="ファイルの内容" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="row"><button class="go" id="ds">保存</button><button id="dc">キャンセル</button></div></dialog>
 
 <script id="engine">
 /* 練習用gitエンジン。状態sはすべてプレーンなJSON */
@@ -415,8 +416,7 @@ git branch / switch / checkout / merge / tag
 git restore / reset / revert / reflog / clean / rm / mv
 git stash / cherry-pick / rebase
 git fetch / pull / push / remote
-ls   cat ファイル   echo "文字" > ファイル   echo "文字" >> ファイル
-touch ファイル   rm ファイル   clear`;
+ls   cat ファイル   rm ファイル   clear`;
 function tok(l){const r=[];let c='',q='',on=false;for(let i=0;i<l.length;i++){const x=l[i];if(q){if(x===q)q='';else c+=x}else if(x==='"'||x==="'"){q=x;on=true}else if(/\s/.test(x)){if(on||c)r.push(c);c='';on=false}else if(x==='>'){if(on||c)r.push(c);c='';on=false;if(l[i+1]==='>'){r.push({g:'>>'});i++}else r.push({g:'>'})}else if(x==='&'&&l[i+1]==='&'){if(on||c)r.push(c);c='';on=false;r.push({g:'&&'});i++}else c+=x}
  if(q)fail('引用符が閉じていません',`${q} で始めたら ${q} で閉じます。`);if(on||c)r.push(c);return r}
 const norm=l=>l.replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/[—―]/g,'--').replace(/–/g,'--').replace(/\u3000/g,' ').replace(/^\s*\$\s+/,'').trim();
@@ -425,15 +425,13 @@ const own=(o,p)=>Object.prototype.hasOwnProperty.call(o,p);
 function one(s,t,o){const c=t[0],a=t.slice(1),g=a.findIndex(x=>typeof x!=='string');
  if(c==='git'){if(g>=0)fail('この形のリダイレクトには対応していません');if(!a.length||a[0]==='help'||a[0]==='--help'){o.push(['o',HELP]);return}if(a[0]==='--version'){o.push(['o','git version（練習用）']);return}const k=a[0];
   if(!own(C,k))fail(`git: '${k}' is not a git command. See 'git --help'.`,'つづりを確認するか、help で使えるコマンドを見ます。');C[k](s,a.slice(1),o);s.used[k]=(s.used[k]||0)+1;return}
- if(c==='echo'){if(g<0){o.push(['o',a.join(' ')]);return}const p=a[g+1],x=a.slice(0,g).join(' ');okPath(p);s.wt[p]=a[g].g==='>>'&&s.wt[p]?s.wt[p]+'\n'+x:x;o.push(['n',`${p} に書き込みました。`]);return}
- if(g>=0)fail('リダイレクトは echo でだけ使えます');
+ if(g>=0)fail('> や >> には対応していません。ファイルは「ファイルの新規作成」から作れます。');
  if(c==='ls'){o.push(['o',keys(s.wt).filter(p=>a.join('').includes('a')||p[0]!=='.').join('  ')]);return}
  if(c==='cat'){for(const p of a){if(!own(s.wt,p))fail(`cat: ${p}: No such file or directory`);o.push(['o',s.wt[p]])}return}
- if(c==='touch'){for(const p of a){okPath(p);if(!own(s.wt,p))s.wt[p]=''}return}
  if(c==='rm'){for(const p of a.filter(x=>x[0]!=='-')){if(!own(s.wt,p))fail(`rm: ${p}: No such file or directory`);delete s.wt[p]}return}
  if(c==='help'){o.push(['o',HELP]);return}
  fail(`command not found: ${c}`,own(C,c)?`gitのコマンドは git ${c} のように git から始めます。`:'help で使えるコマンドを確認できます。')}
-function run(s,l){let o=[],ok=true;let cur=[];try{const t=tok(norm(l)),parts=[[]];for(const x of t)if(x.g==='&&')parts.push([]);else parts[parts.length-1].push(x);
+function run(s,l){let o=[],ok=true;let cur=[];try{if(/<(ファイル名|ブランチ名|リモート名|コミット|コミットの番号|メッセージ)>|\[オプション\]/.test(l))fail('書き方の < > や [ ] の部分が残っています','<ファイル名> は menu.txt のような実際の名前に、[オプション] は -m のような実際のオプションに置き換えます。');const t=tok(norm(l)),parts=[[]];for(const x of t)if(x.g==='&&')parts.push([]);else parts[parts.length-1].push(x);
   for(const p of parts){if(!p.length)continue;cur=p;const bk=clone(s);try{one(s,p,o)}catch(e){for(const k in s)delete s[k];Object.assign(s,bk);throw e}}}
  catch(e){ok=false;if(!(e instanceof E)){o.push(['e','内部エラー: '+e.message])}else{o.push(['e',e.message]);if(e.n)o.push(['n',e.n])}if(cur[0]==='git')s.used['!'+cur[1]]=(s.used['!'+cur[1]]||0)+1}
  return{o,ok}}
@@ -474,17 +472,18 @@ return[
  {t:'残りの style.css をステージに載せる',w:'残しておいた style.css を、次のコミットのために載せます。',h:'git add style.css',ok:s=>has(s.idx,'style.css','32px')&&s.n>2},
   {t:'スタイルの修正として、別のコミットにする',w:'これで、2つの変更が別々の駅として記録されます。',h:'git commit -m "スタイルを修正"',ok:s=>{const l=G.line(s,G.hid(s)).slice(0,2);return l.length===2&&l.every(c=>ch(s,c).length===1)&&l.map(c=>ch(s,c)[0]).sort().join()==='menu.txt,style.css'&&has(G.ht(s),'style.css','32px')}}],
  k:'1つのコミットには1つの目的だけを入れると、レビューしやすく、取り消すのも簡単です。git add . の前に「全部同じ目的の変更か」を考えます。'},
-{id:'ignore',t:'秘密のファイルを除外する',s:'パスワードを書いた .env が作業ツリーにあります。うっかり git add . しても履歴に入らないようにします。',msg:'.gitignoreを追加',echo:'.env',
+{id:'ignore',t:'秘密のファイルを除外する',s:'パスワードを書いた .env が作業ツリーにあります。うっかり git add . しても履歴に入らないようにします。',msg:'.gitignoreを追加',
  init:()=>{const s=start();w(s,'.env','DB_PASSWORD=dummy');return s},st:[
- {t:'.gitignore に .env と書く',w:'.gitignore は、gitに無視させるファイルの名前を書いておくファイルです。echo は文字を表示するコマンドで、> を付けるとファイルに書き込めます。',h:'echo ".env" > .gitignore',ok:s=>G.st(s).ignored.includes('.env')},
+ {t:'.gitignore を作り、.env と書く',w:'.gitignore は、gitに無視させるファイルの名前を書いておくファイルです。まだ無いので、「ファイルの新規作成」を押します。ファイル名を「.gitignore」、中身を「.env」にして保存します。',e:ed('.gitignore',add('.env')),ok:s=>G.st(s).ignored.includes('.env')},
  {t:'.gitignore をステージに載せる',w:'ファイル名の代わりに「.」と書くと、全部のファイルをまとめて載せられます。.env は無視されるので、.gitignore だけが載ります。',h:'git add .',ok:s=>s.idx['.gitignore']!==undefined&&s.idx['.env']===undefined},
   {t:'.gitignore をコミットする',w:'.gitignore 自体は記録しておきます。こうすると、一緒に作業する人の手元でも .env が無視されます。',h:'git commit -m ".gitignoreを追加"',ok:s=>G.ht(s)['.gitignore']!==undefined&&G.ht(s)['.env']===undefined&&s.wt['.env']!==undefined&&G.st(s).ignored.includes('.env')}],
  k:'.gitignore が効くのは、まだ記録していないファイルだけです。すでにコミットしたファイルは git rm --cached で対象から外します。パスワードをpushした場合は履歴に残るので、パスワード自体を変更します。'},
-{id:'p-record',p:1,t:'新商品を安全に記録する',s:'新商品のレモンスカッシュをメニューに載せて、記録します。作業ツリーには、パスワードを書いた .env もあります。これは絶対に記録しないでください。',msg:{'menu.txt':'レモンスカッシュを追加','.gitignore':'.gitignoreを追加'},echo:'.env',
+{id:'p-record',p:1,t:'新商品を安全に記録する',s:'新商品のレモンスカッシュをメニューに載せて、記録します。作業ツリーには、パスワードを書いた .env もあります。これは絶対に記録しないでください。',msg:{'menu.txt':'レモンスカッシュを追加','.gitignore':'.gitignoreを追加'},
  init:()=>{const s=start();w(s,'.env','DB_PASSWORD=dummy');return s},st:[
   {t:'menu.txt に「レモンスカッシュ 550円」を追加する',e:ed('menu.txt',add('レモンスカッシュ 550円')),ok:s=>has(s.wt,'menu.txt','レモンスカッシュ')},
   {t:'menu.txt の変更だけをコミットする',h:'git add menu.txt && git commit -m "レモンスカッシュを追加"',ok:s=>has(G.ht(s),'menu.txt','レモンスカッシュ')&&G.ht(s)['.env']===undefined},
-  {t:'.env が無視されるようにして、その設定もコミットする',h:'echo ".env" > .gitignore && git add .gitignore && git commit -m ".gitignoreを追加"',ok:s=>has(G.ht(s),'menu.txt','レモンスカッシュ')&&G.ht(s)['.gitignore']!==undefined&&G.ht(s)['.env']===undefined&&s.wt['.env']!==undefined&&G.st(s).ignored.includes('.env')}],
+  {t:'.env が無視されるように、.gitignore を作る',e:ed('.gitignore',add('.env')),ok:s=>G.st(s).ignored.includes('.env')},
+  {t:'.gitignore をコミットする',h:'git add .gitignore && git commit -m ".gitignoreを追加"',ok:s=>has(G.ht(s),'menu.txt','レモンスカッシュ')&&G.ht(s)['.gitignore']!==undefined&&G.ht(s)['.env']===undefined&&s.wt['.env']!==undefined&&G.st(s).ignored.includes('.env')}],
  k:'編集して、選んで、記録する。この流れが、gitを使う作業の基本です。秘密のファイルは、最初に .gitignore へ書いておくと安心です。'}]},
 {g:'枝分かれして進める',c:1,l:[
 {id:'branch',t:'ブランチを作って作業する',s:'テイクアウトの案内を試作します。完成するまで本番用の main を汚さないように、専用のブランチで進めて最後に取り込みます。',msg:'テイクアウトの案内を追加',br:'feature/takeout',
@@ -530,7 +529,7 @@ return[
 {id:'wrong',t:'間違えてmainにコミットした',s:'新しいブランチを作るつもりが、main に直接コミットしていました。まだpushしていません。コミットを feature/morning に移し、main は元に戻します。',msg:'',br:'feature/morning',
  init:()=>{const s=start(true);ci(s,'モーニングを追加',{'menu.txt':add('モーニング 600円')});return s},st:[
  {t:'今の場所に feature/morning の名札を付ける',w:'今いるコミットに、新しいブランチの名札を付けます。名札があれば、main を戻してもコミットは失われません。',h:'git branch feature/morning',ok:s=>ms(s,'feature/morning').includes('モーニングを追加')},
- {t:'main を1つ前に戻す',w:'main の位置を1つ前に戻します。HEAD は「今いる場所」、~1 は「1つ前」という意味です。',h:'git reset --hard HEAD~1',ok:s=>s.br.main===s.rem.main&&ms(s,'feature/morning').includes('モーニングを追加')},
+ {t:'main を1つ前に戻す',w:'main の位置を1つ前に戻します。1つ前のコミットは HEAD~1 と書きます。HEAD は「今いる場所」、~1 は「1つ前」という意味です。',h:'git reset --hard HEAD~1',ok:s=>s.br.main===s.rem.main&&ms(s,'feature/morning').includes('モーニングを追加')},
  {t:'feature/morning に移動して続ける',w:'コミットは feature/morning に残っています。移動すると、モーニングの行が戻ってきます。',h:'git switch feature/morning',ok:s=>on(s,'feature/morning')&&s.br.main===s.rem.main&&has(T(s,'feature/morning'),'menu.txt','モーニング')}],
  k:'先に名札を付けておけば、main を戻してもコミットは失われません。reset --hard は未コミットの編集も消すので、実行前に git status で確認します。'},
 {id:'revert',t:'公開済みの変更を打ち消す',s:'ブレンドが4500円になるコミットを、すでにpushしていました。ほかの人も使っている履歴は消さずに、間違いだけを打ち消します。',msg:'',
@@ -567,7 +566,7 @@ return[
  k:'cherry-pickは変更内容をコピーして新しいコミットを作ります。同じ内容が2か所にできるので、ブランチ全体を取り込めるときはmergeを使います。'},
 {id:'squash',t:'細かいコミットを1つにまとめる',s:'「途中」「直した」のようなコミットが3つ並んでいます。レビューに出す前に、意味のある1つのコミットにまとめます。まだpushしていません。',msg:'ランチセットを追加',
  init:()=>{const s=start();r(s,'git switch -c feature/lunch');ci(s,'途中',{'lunch.txt':'Aランチ'});ci(s,'直した',{'lunch.txt':'Aランチ 950円'});ci(s,'もう一回直した',{'lunch.txt':'Aランチ 950円\nBランチ 1050円'});return s},st:[
- {t:'変更を残したまま、位置だけ3つ前に戻す',w:'--soft は、ファイルもステージもそのままで、位置だけを戻します。3つのコミットの変更が、全部ステージに載った状態になります。',h:'git reset --soft HEAD~3',ok:s=>s.br['feature/lunch']===s.br.main&&has(s.idx,'lunch.txt','Bランチ')},
+ {t:'変更を残したまま、位置だけ3つ前に戻す',w:'--soft は、ファイルもステージもそのままで、位置だけを戻します。3つ前のコミットは HEAD~3 と書きます。3つのコミットの変更が、全部ステージに載った状態になります。',h:'git reset --soft HEAD~3',ok:s=>s.br['feature/lunch']===s.br.main&&has(s.idx,'lunch.txt','Bランチ')},
  {t:'1つのコミットとして記録する',w:'ステージに集まった変更を、1つのコミットとして記録し直します。',h:'git commit -m "ランチセットを追加"',ok:s=>{const c=s.commits[s.br['feature/lunch']];return c&&c.p[0]===s.br.main&&has(c.t,'lunch.txt','Bランチ')}}],
  k:'本物のgitでは git rebase -i HEAD~3 で、まとめるコミットを一覧から選ぶ方法もよく使われます。どちらも履歴を作り直すので、共有前のコミットに使います。'},
 {id:'p-switch',p:1,t:'割り込みの依頼に対応する',s:'feature/event でイベントのお知らせを書いている途中に、「閉店時間の誤りをすぐ直して」と頼まれました。その修正は、feature/renewal に「営業時間の誤りを修正」というコミットで入っています。対応してから、自分の作業を仕上げます。',msg:['イベントの日時を追加','イベントのお知らせを追加'],
@@ -610,12 +609,17 @@ return[
 {g:'自由に練習',c:0,l:[{id:'free',t:'自由に練習',s:'リモートもブランチもある練習場です。好きなコマンドを試してください。失敗しても「1つ戻す」で戻せます。',msg:'変更を保存',
  init:()=>{const s=start(true);r(s,'git switch -c feature/drink');ci(s,'紅茶を追加',{'drink.txt':'紅茶 480円'});r(s,'git switch main');ci(s,'営業時間を変更',{'index.html':rep('18:00','19:00')});mate(s,'main','定休日を追加',{'style.css':add('p { margin: 8px; }')});return s},st:[],k:''}]}]})();
 
-/* ---------- コマンドの読み方：1つのコマンドを [部分, 意味] の一覧に分ける ---------- */
+/* ---------- コマンドの読み方：c は実際のコマンド、rows はその部分ごとの意味。
+   syn は <ファイル名> や [オプション] で表した書き方、srows はその意味（学ぶ課題ではこちらだけを見せる） ---------- */
 var Explain=(()=>{
 const C={status:'今の状態を表示する',log:'これまでのコミットを表示する',diff:'まだaddしていない変更の中身を表示する',add:'変更をステージに載せる',commit:'ステージの変更を記録する',switch:'作業するブランチを切り替える',merge:'別のブランチの変更を、今のブランチに取り込む',branch:'ブランチを作る、消す、一覧を見る',restore:'ファイルを前の状態に戻す',reset:'今いる位置を、過去のコミットに戻す',revert:'コミットを打ち消す、新しいコミットを作る',reflog:'自分がいた場所の記録を表示する',stash:'書きかけの変更を一時的にしまう','cherry-pick':'選んだコミットだけをコピーしてくる',rebase:'枝分かれの根元を付け替える',push:'コミットをリモートに送る',fetch:'リモートの最新の状態を受け取る',pull:'リモートの変更を受け取って、取り込む'};
-const O={'-m':'メッセージ（変更の説明）を付ける','-am':'add とメッセージ付けを一度に行う','--amend':'新しく作らず、直前のコミットを作り直す','--oneline':'1行ずつ短く表示する','-c':'新しく作って、そこへ移動する','-d':'取り込み済みのブランチを消す','--staged':'ステージから降ろす','--hard':'ファイルの中身も一緒に戻す','--soft':'変更はステージに残しておく','-u':'送り先を覚えさせる','--force-with-lease':'ほかの人の更新がないときだけ置き換える','--rebase':'自分のコミットを後ろに並べ直す',origin:'リモート（共有の置き場所）の名前','.':'ここにあるファイル全部',pop:'しまった変更を取り出す','HEAD~1':'1つ前のコミット','HEAD~3':'3つ前のコミット','HEAD@{1}':'1回前にいた場所','>':'右のファイルに書き込む'};
-return l=>l.split(' && ').map(c=>{const k=c.match(/"[^"]*"|\S+/g),g=k[0]==='git',a=k.slice(g?2:1);
- return{c,rows:[[g?'git '+k[1]:k[0],g?C[k[1]]:'文字を表示する'],...a.map(x=>[x,O[x]||(x[0]==='"'?(g?'コミットのメッセージ':'書き込む文字'):/^[0-9a-f]{7}$/.test(x)?'対象のコミットの番号':/^origin\//.test(x)?'リモートの '+x.slice(7):/^(main|feature\/.*)$/.test(x)?'ブランチの名前':/\.\w+$/.test(x)?'ファイルの名前':'')])]}})})();
+const O={'-m':'メッセージ（変更の説明）を付ける','-am':'add とメッセージ付けを一度に行う','--amend':'新しく作らず、直前のコミットを作り直す','--oneline':'1行ずつ短く表示する','-c':'新しく作って、そこへ移動する','-d':'取り込み済みのブランチを消す','--staged':'ステージから降ろす','--hard':'ファイルの中身も一緒に戻す','--soft':'変更はステージに残しておく','-u':'送り先を覚えさせる','--force-with-lease':'ほかの人の更新がないときだけ置き換える','--rebase':'自分のコミットを後ろに並べ直す',origin:'リモート（共有の置き場所）の名前','.':'ここにあるファイル全部',pop:'しまった変更を取り出す','HEAD~1':'1つ前のコミット','HEAD~3':'3つ前のコミット','HEAD@{1}':'1回前にいた場所'};
+const P=[[/^"/,'"<メッセージ>"','変更の説明。自分の言葉で書いてよい'],[/^[0-9a-f]{7}$/,'<コミットの番号>','対象のコミットの番号（ハッシュ）'],[/^HEAD/,'<コミット>','戻る先のコミット'],[/^origin$/,'<リモート名>','共有の置き場所の名前。ふつうは origin'],[/^origin\//,'<ブランチ名>','土台にするブランチの名前'],[/^(main|feature\/.*)$/,'<ブランチ名>','対象のブランチの名前'],[/^\.$|\.\w+$/,'<ファイル名>','対象のファイルの名前']];
+return l=>l.split(' && ').map(c=>{const k=c.match(/"[^"]*"|\S+/g),a=k.slice(2),head=['git '+k[1],C[k[1]]],syn=[head[0]],srows=[head];
+ for(const x of a){if(x==='pop'){syn[0]+=' pop';srows[0]=[syn[0],'しまっておいた変更を取り出す'];continue}
+  if(x[0]==='-'){if(syn[syn.length-1]!=='[オプション]')syn.push('[オプション]');srows.push(['[オプション]',O[x],x]);continue}
+  const h=P.find(q=>q[0].test(x));syn.push(h?h[1]:x);srows.push([h?h[1]:x,h?h[2]:''])}
+ return{c,syn:syn.join(' '),srows,rows:[head,...a.map(x=>[x,O[x]||(P.find(q=>q[0].test(x))||[])[2]||''])]}})})();
 
 /* ---------- 入力候補：入力済みの単語 a と今の状態 s から、次の単語を返す ---------- */
 var Suggest=(()=>{const G=Git;
@@ -626,11 +630,10 @@ function msgs(s,m){const x=G.st(s),sg=x.staged.map(q=>q.p),ch=uniq([...x.unstage
  if(Array.isArray(m.msg))return m.msg;if(m.msg&&typeof m.msg==='object'){const hit=P.filter(p=>m.msg[p]).map(p=>m.msg[p]);return hit.length?hit:Object.values(m.msg)}
  if(m.msg)return[m.msg];if(P.length===1){const p=P[0],h=G.ht(s);return[p+(h[p]===undefined?'を追加':s.wt[p]===undefined?'を削除':'を更新')]}return['変更を保存']}
 function next(a,s,m,sel){
- if(!a.length)return[...top(s).map(q=>'git '+q),'echo','cat','ls','touch','rm','help','clear'];
+ if(!a.length)return[...top(s).map(q=>'git '+q),'cat','ls','rm','help','clear'];
  const x=G.st(s),wt=G.keys(s.wt),tr=G.keys(s.idx),un=x.unstaged.map(q=>q.p),sg=x.staged.map(q=>q.p),chg=uniq([...x.conf,...un,...x.untracked]);
  if(a[0]!=='git'){const l=a[a.length-1];
-  if(a[0]==='echo')return a.length<2?[m.echo?`"${m.echo}"`:'"テスト"']:l==='>'||l==='>>'?uniq([...(m.echo?['.gitignore']:[]),...wt,'.gitignore','memo.txt']):a.some(q=>q[0]==='>')?[]:['>','>>'];
-  return a[0]==='cat'||a[0]==='rm'?wt.filter(q=>!a.includes(q)):a[0]==='touch'&&a.length<2?['memo.txt']:a[0]==='ls'&&a.length<2?['-a']:[]}
+  return a[0]==='cat'||a[0]==='rm'?wt.filter(q=>!a.includes(q)):a[0]==='ls'&&a.length<2?['-a']:[]}
  if(a.length<2)return top(s);
  const c=a[1],r=a.slice(2),l=r[r.length-1],has=(...q)=>q.some(z=>r.includes(z)),pos=r.filter(q=>q[0]!=='-');
  if(s.op&&s.op.k===c&&OPS.includes(c))return r.length?[]:['--continue',...(c==='rebase'?['--skip']:[]),'--abort'];
@@ -682,9 +685,9 @@ const M=()=>all.find(m=>m.id===S.m);
 const jp=t=>{let d=0,c='';const L=[[]];const cut=()=>{L[L.length-1].push(c);c=''};for(const x of t){if(x==='「'&&!d&&c.length>7)cut();c+=x;if(x==='「'||x==='（')d++;else if(x==='」'||x==='）')d--;if(d)continue;if(x==='。'){cut();L.push([])}else if(x==='、'&&c.length>5)cut()}
  if(c)L[L.length-1].push(c);return L.filter(l=>l.length).map(l=>`<span class="ln">${l.map(q=>`<span class="ph">${esc(q)}</span>`).join('')}</span>`).join('')};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function begin(id){S.m=id;S.s=M().init();S.s.used={};S.n=0;S.log=[['n',id==='free'?'練習場を開きました。help で使えるコマンドが見られます。':M().p?'実践です。使うコマンドを考えて、入力してみましょう。困ったら「ヒントを見る」を押します。':'上の説明を読んで、コマンドを下の欄に入力してみましょう。候補を順に押しても組み立てられます。']];hist=[];sel=null;hint=false;$('cmd').value='';render()}
+function begin(id){S.m=id;S.s=M().init();S.s.used={};S.n=0;S.log=[['n',id==='free'?'練習場を開きました。help で使えるコマンドが見られます。':M().p?'実践です。使うコマンドを考えて、入力してみましょう。困ったら「ヒントを見る」を押します。':'上の説明を読んで、コマンドを下の欄に入力してみましょう。<ファイル名> などの部分は、実際の名前に置き換えます。']];hist=[];sel=null;hint=false;$('cmd').value='';render()}
 const snap=()=>{hist.push(JSON.stringify([S.s,S.n]));if(hist.length>60)hist.shift()};
-function judge(){const a=S.n,q=M().st;judge0();for(let i=a;i<S.n;i++)S.log.push(['p','達成: '+q[i].t]);if(S.n>a&&S.n<q.length){const z=q[S.n];S.log.push(['n','次は: '+z.t+(z.h&&!M().p?`（${typeof z.h==='function'?z.h(S.s):z.h}）`:'')])}
+function judge(){const a=S.n,q=M().st;judge0();for(let i=a;i<S.n;i++)S.log.push(['p','達成: '+q[i].t]);if(S.n>a&&S.n<q.length){const z=q[S.n];S.log.push(['n','次は: '+z.t+(z.h&&!M().p?`（${Explain(typeof z.h==='function'?z.h(S.s):z.h)[0].syn}）`:'')])}
  if(S.n>a&&S.n===q.length){$('cmd').blur();setTimeout(()=>{const w=$('win'),r=w.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)w.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},700)}}
 function judge0(){const st=M().st;if(!st.length||S.n>=st.length)return;const last=st[st.length-1];
  while(S.n<st.length-1&&st[S.n].ok(S.s)){S.n++;hint=false}
@@ -734,16 +737,17 @@ function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
  $('phase').hidden=!st.length;$('phase').className=m.p?'p':'';$('phase').textContent=m.p?'実践':'学ぶ';
  $('cl').hidden=!st.length;$('cl').innerHTML=m.p?'ここまでに学んだコマンドを、自分で選んで使います。':'覚えるコマンド: '+[...new Set(st.filter(z=>z.h).flatMap(z=>Explain(H(z)).map(e=>e.rows[0][0])))].map(z=>`<code>${esc(z)}</code>`).join('');
  $('hbtn').hidden=!st.length||done||learn;$('hbtn').textContent=['ヒントを見る','答えを見る','ヒントを閉じる'][lv];$('undo').disabled=!hist.length;
- $('hint').hidden=!show;if(show){const R=e=>`<dl>${e.rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`,full=learn||lv>1;
-  $('hint').innerHTML=`<h3>${learn?`ステップ${S.n+1}: `+esc(q.t):lv>1?'答え':'ヒント'}</h3>`+(q.w?`<p>${jp(q.w)}</p>`:'')+(q.e?`${q.w?'':`<p>「ファイル」から ${esc(q.e.f)} を開いて編集し、保存します。</p>`}<div class="row"><button class="go" data-f="${esc(q.e.f)}">${esc(q.e.f)} を開く</button>${full?'<button id="auto" style="background:var(--soft2,#ececec)">代わりに編集する</button>':''}</div>`
-   :full?Explain(H(q)).map((e,i,A)=>(A.length>1?`<code class="cmdl">${esc(e.c)}</code>`:`<div class="cr"><code class="cmdl">${esc(e.c)}</code><button id="useq">入力欄に入れる</button></div>`)+(e.rows.length>1||A.length>1?R(e):`<p>${esc(e.rows[0][1])}コマンドです。</p>`)).join('')+(Explain(H(q)).length>1?'<div class="row"><button class="go" id="useq">入力欄に入れる</button></div>':'')
+ $('hint').hidden=!show;if(show){const R=e=>`<dl>${e.rows.map(([a,b,o])=>`<dt>${esc(a)}</dt><dd>${o?`<code>${esc(o)}</code> `:''}${esc(b)}</dd>`).join('')}</dl>`,full=learn||lv>1,nw=q.e&&s.wt[q.e.f]===undefined;
+  $('hint').innerHTML=`<h3>${learn?`ステップ${S.n+1}: `+esc(q.t):lv>1?'答え':'ヒント'}</h3>`+(q.w?`<p>${jp(q.w)}</p>`:'')+(q.e?`${q.w?'':nw?`<p>「ファイルの新規作成」で ${esc(q.e.f)} を作ります。</p>`:`<p>「ファイル」から ${esc(q.e.f)} を開いて編集し、保存します。</p>`}<div class="row">${nw?'<button class="go" id="newf2">ファイルの新規作成</button>':`<button class="go" data-f="${esc(q.e.f)}">${esc(q.e.f)} を開く</button>`}${full?'<button id="auto" style="background:var(--soft2,#ececec)">'+(nw?'代わりに作成する':'代わりに編集する')+'</button>':''}</div>`
+   :learn?Explain(H(q)).map(e=>`<h4>コマンドの書き方</h4><code class="cmdl">${esc(e.syn).replace(/&#60;.*?&#62;|\[.*?\]/g,z=>`<i>${z}</i>`)}</code>${R({rows:e.srows})}`).join('')
+   :full?Explain(H(q)).map(e=>`<code class="cmdl">${esc(e.c)}</code>${R(e)}`).join('')
    :`<p>使うコマンドは${Explain(H(q)).length>1?'、順番に次のとおり':'次のもの'}です。</p>`+Explain(H(q)).map(e=>R({rows:e.rows.slice(0,1)})).join(''))}
- $('cmd').placeholder=q&&q.h&&learn?'例: '+H(q):'コマンドを入力';
+ $('cmd').placeholder=q&&q.h&&learn?'書き方: '+Explain(H(q))[0].syn:'コマンドを入力';
  $('win').hidden=!done;if(done){const nx=all[all.findIndex(z=>z.id===S.m)+1];$('win').innerHTML=`<h3>できました</h3><p>${jp(m.k)}</p><div class="row"><button class="go" data-m="${nx.id}">次へ${nx.p?'（実践）':''}: ${esc(nx.t)}</button></div>`}
  const x=G.st(s),K={modified:'変更あり','new file':'新規',deleted:'削除'},F=(p,l)=>`<button class="f" data-f="${esc(p)}">${esc(p)}<span>${l}</span></button>`;
  $('fw').innerHTML=[...x.conf.map(p=>F(p,'コンフリクト中')),...x.unstaged.map(q=>F(q.p,K[q.k])),...x.untracked.map(p=>F(p,'新規、未登録'))].join('')||'<p class="none">なし</p>';
  $('fi').innerHTML=x.staged.map(q=>F(q.p,K[q.k])).join('')||'<p class="none">なし</p>';
- $('rest').innerHTML='<b>ファイル</b>'+G.keys(s.wt).map(p=>`<button data-f="${esc(p)}">${esc(p)}</button>`).join('')+'<button id="newf" style="font-family:inherit">新しいファイル</button>';
+ $('rest').innerHTML='<b>ファイル</b>'+G.keys(s.wt).map(p=>`<button data-f="${esc(p)}">${esc(p)}</button>`).join('')+'<div class="nf"><button id="newf">＋ ファイルの新規作成</button></div>';
  $('extra').innerHTML=(s.stash.length?`<p>stashの棚: ${s.stash.length}件（${esc(s.stash[0].m)}）</p>`:'')+(s.rem?`<p>リモート（origin）: ${Object.entries(s.rem).map(([b,i])=>`<code>${esc(b)}</code> は <code>${i}</code>`).join('、')}</p>`:'')+(x.ignored.length?`<p>.gitignoreで除外中: <code>${esc(x.ignored.join(' '))}</code></p>`:'');
  $('log').innerHTML=S.log.map(([c,t])=>`<div class="${c}">${esc(t)||' '}</div>`).join('');$('log').scrollTop=1e6;
  drawMap();chips();save()}
@@ -753,8 +757,8 @@ const TKEY='git-rosenzu-tour';let ti=0,tl=[];
 function tourSteps(){const sm=getComputedStyle($('mbtn')).display!=='none',one=S.m===all[0].id&&S.n===0,q=innerWidth<760?'「?」':'「使い方」';
  const again=`この説明は、右上の${q}からいつでも見直せます。`;return[
  ['Git路線図へようこそ','gitのコマンドを、実際に打ちながら学べる練習場です。本物のファイルには影響しないので、失敗しても大丈夫です。まず、画面の見方を紹介します。'],
- ['課題','今やることが、上から順に並んでいます。赤い丸が、次にやることです。白い枠には、使うコマンドとその意味が出ます。間違えたら「1つ戻す」で戻せます。',innerWidth<760?'#todo'+($('hint').hidden?'':',#hint'):'.sign'],
- ['ファイル','お店のホームページを作っているファイルです。名前を押すと、中身を見たり書き換えたりできます。','#rest'],
+ ['課題','今やることが、上から順に並んでいます。赤い丸が、次にやることです。白い枠には、使うコマンドの書き方と意味が出ます。間違えたら「1つ戻す」で戻せます。',innerWidth<760?'#todo'+($('hint').hidden||$('todo').offsetHeight+$('hint').offsetHeight>innerHeight-340?'':',#hint'):'.sign'],
+ ['ファイル','お店のホームページを作っているファイルです。名前を押すと、中身を見たり書き換えたりできます。新しく作るときは「ファイルの新規作成」を押します。','#rest'],
  ['作業ツリー','ファイルを書き換えると、まずここに出ます。まだ記録していない、作業中の変更です。','.two>div:first-child'],
  ['ステージ','次に記録するファイルを置く場所です。git add を実行すると、作業ツリーからここへ移ります。','.two>div:last-child'],
  ['コマンド入力欄','ここにgitのコマンドを打って、「実行」を押します。上の候補を順に押すだけでも組み立てられます。結果は、すぐ上の黒い画面に出ます。','#chips,#form'],
@@ -780,7 +784,7 @@ $('tour').addEventListener('close',()=>{try{localStorage.setItem(TKEY,'1')}catch
 $('tour').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&ti<tl.length-1)tourGo(ti+1);else if(e.key==='ArrowLeft'&&ti)tourGo(ti-1);else return;e.preventDefault()});
 addEventListener('resize',()=>tourPlace(true));addEventListener('scroll',()=>tourPlace(),{passive:true});if(document.fonts)document.fonts.ready.then(()=>tourPlace(true));
 
-function openEd(p){edf=p;$('dt').textContent=p||'新しいファイル';$('dn').hidden=!!p;{const q=M().st[S.n],h=q&&q.e&&q.e.f===p?q.w||q.t:'';$('dh').innerHTML=h?jp(h):'';$('dh').hidden=!h}$('dn').value='';$('dx').value=p?S.s.wt[p]??'':'';$('dlg').showModal()}
+function openEd(p){edf=p;$('dt').textContent=p||'ファイルの新規作成';$('dn').hidden=!!p;{const q=M().st[S.n],h=q&&q.e&&(p?q.e.f===p:S.s.wt[q.e.f]===undefined)?q.w||q.t:'';$('dh').innerHTML=h?jp(h):'';$('dh').hidden=!h}$('dn').value='';$('dx').value=p?S.s.wt[p]??'':'';$('dlg').showModal()}
 const put=t=>{const c=$('cmd');c.value=t;chips();$('chips').scrollLeft=0};
 document.addEventListener('click',e=>{const b=e.target.closest('button,.st');if(!b)return;const d=b.dataset;
  if(d.m){$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);begin(d.m);scrollTo({top:0});if(S.m)$('mt').scrollIntoView({block:'nearest'})}
@@ -797,10 +801,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.st');if(
  case'undo':if(hist.length){[S.s,S.n]=JSON.parse(hist.pop());S.log.push(['n','1つ前の状態に戻しました。']);sel=null;render()}break;
  case'reset':begin(S.m);break;
  case'auto':{const q=M().st[S.n].e;write(q.f,q.c(S.s.wt[q.f]||''));break}
- case'useq':{const q=M().st[S.n];put(typeof q.h==='function'?q.h(S.s):q.h)};document.querySelector('.term').scrollIntoView({block:'center'});break;
  case'useh':{const v=$('cmd').value.trimEnd();put((v?v+' ':'')+sel);break}
  case'clr':put('');break;
- case'newf':openEd(null);break;
+ case'newf':case'newf2':openEd(null);break;
  case'dc':$('dlg').close();break;
  case'ds':{const p=edf||$('dn').value.trim();try{G.okPath(p)}catch(x){$('dn').focus();$('dt').textContent='ファイル名を空白なしで入力してください';return}$('dlg').close();write(p,$('dx').value)}}});
 $('rails').addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=g.dataset.id;sel=sel===i?null:i;drawMap();chips();const n=document.querySelector(`.st[data-id="${i}"]`);if(n)n.focus()}});
