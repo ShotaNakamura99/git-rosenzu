@@ -111,7 +111,7 @@ main{display:flex;flex-direction:column}
 #log{flex:1 0 200px;contain:size;overflow:auto;padding:12px 16px;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 @media(min-width:760px){#log{flex-basis:300px}.term::after{content:"";flex:.5 0 24px;background:var(--bg)}}
 #log .c{color:#fff;font-weight:600;margin-top:8px}#log .e{color:#ff9b8e}#log .n{color:#ffd400;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500}#log .p{color:#7fe0ac}#log .m{color:#ff9b8e}
-#chips{display:flex;gap:6px;overflow-x:auto;padding:6px 16px}
+#chips{min-height:56px;display:flex;gap:6px;overflow-x:auto;padding:6px 16px}
 #chips button{flex:none;background:#333b45;color:#fff;font:14px var(--mono);padding:4px 12px}
 form{display:flex;gap:8px;padding:6px 16px 16px;align-items:center}
 form label{font:600 16px var(--mono);color:#ffd400}
@@ -431,19 +431,19 @@ return[
  {t:'コミットに入れるファイルを選ぶ',h:'git add menu.txt',ok:s=>has(s.idx,'menu.txt','プリン')},
  {t:'メッセージを付けて記録する',h:'git commit -m "プリンを追加"',ok:s=>has(G.ht(s),'menu.txt','プリン')}],
  k:'addは「次のコミットに入れるものを選ぶ」、commitは「選んだものを記録する」操作です。迷ったら git status を見れば、今どの段階かが分かります。'},
-{id:'split',t:'変更を分けてコミットする',s:'値段の修正と見出しのデザイン変更を、まとめて編集してしまいました。後から片方だけ取り消せるように、2つのコミットに分けます。',msg:'値段を修正',
+{id:'split',t:'変更を分けてコミットする',s:'値段の修正と見出しのデザイン変更を、まとめて編集してしまいました。後から片方だけ取り消せるように、2つのコミットに分けます。',msg:{'menu.txt':'値段を修正','style.css':'スタイルを修正'},
  init:()=>{const s=start();w(s,'menu.txt',rep('450','480'));w(s,'style.css',rep('24px','32px'));return s},st:[
  {t:'menu.txt だけをステージに載せる',h:'git add menu.txt',ok:s=>{const x=G.st(s).staged;return x.length===1&&x[0].p==='menu.txt'}},
- {t:'値段の修正としてコミットする',h:'git commit -m "ブレンドの値段を修正"',ok:s=>s.n>2&&ch(s,H(s)).join()==='menu.txt'},
- {t:'残りの style.css を別のコミットにする',h:'git add style.css && git commit -m "見出しを大きくする"',ok:s=>{const l=G.line(s,G.hid(s)).slice(0,2);return l.length===2&&l.every(c=>ch(s,c).length===1)&&l.map(c=>ch(s,c)[0]).sort().join()==='menu.txt,style.css'&&has(G.ht(s),'style.css','32px')}}],
+ {t:'値段の修正としてコミットする',h:'git commit -m "値段を修正"',ok:s=>s.n>2&&ch(s,H(s)).join()==='menu.txt'},
+ {t:'残りの style.css を別のコミットにする',h:'git add style.css && git commit -m "スタイルを修正"',ok:s=>{const l=G.line(s,G.hid(s)).slice(0,2);return l.length===2&&l.every(c=>ch(s,c).length===1)&&l.map(c=>ch(s,c)[0]).sort().join()==='menu.txt,style.css'&&has(G.ht(s),'style.css','32px')}}],
  k:'1つのコミットには1つの目的だけを入れると、レビューしやすく、取り消すのも簡単です。git add . の前に「全部同じ目的の変更か」を考えます。'},
-{id:'ignore',t:'秘密のファイルを除外する',s:'パスワードを書いた .env が作業ツリーにあります。うっかり git add . しても履歴に入らないようにします。',msg:'.gitignoreを追加',
+{id:'ignore',t:'秘密のファイルを除外する',s:'パスワードを書いた .env が作業ツリーにあります。うっかり git add . しても履歴に入らないようにします。',msg:'.gitignoreを追加',echo:'.env',
  init:()=>{const s=start();w(s,'.env','DB_PASSWORD=dummy');return s},st:[
  {t:'.gitignore に .env と書く',h:'echo ".env" > .gitignore',ok:s=>G.st(s).ignored.includes('.env')},
  {t:'.gitignore をコミットする',h:'git add . && git commit -m ".gitignoreを追加"',ok:s=>G.ht(s)['.gitignore']!==undefined&&G.ht(s)['.env']===undefined&&s.wt['.env']!==undefined&&G.st(s).ignored.includes('.env')}],
  k:'.gitignore が効くのは、まだ記録していないファイルだけです。すでにコミットしたファイルは git rm --cached で対象から外します。パスワードをpushした場合は履歴に残るので、パスワード自体を変更します。'}]},
 {g:'枝分かれして進める',c:1,l:[
-{id:'branch',t:'ブランチを作って作業する',s:'テイクアウトの案内を試作します。完成するまで本番用の main を汚さないように、専用のブランチで進めて最後に取り込みます。',msg:'テイクアウトの案内を追加',
+{id:'branch',t:'ブランチを作って作業する',s:'テイクアウトの案内を試作します。完成するまで本番用の main を汚さないように、専用のブランチで進めて最後に取り込みます。',msg:'テイクアウトの案内を追加',br:'feature/takeout',
  init:()=>start(),st:[
  {t:'feature/takeout を作って移動する',h:'git switch -c feature/takeout',ok:s=>on(s,'feature/takeout')},
  {t:'index.html に案内を追加する',e:ed('index.html',add('<p>テイクアウトできます</p>')),ok:s=>has(s.wt,'index.html','テイクアウト')},
@@ -456,7 +456,7 @@ return[
  {t:'取り込む側の main に移動する',h:'git switch main',ok:s=>on(s,'main')},
  {t:'feature/cake を取り込む',h:'git merge feature/cake',ok:s=>T(s,'main')['cake.txt']!==undefined&&has(T(s,'main'),'index.html','1111')}],
  k:'両方のブランチにコミットがあると、親を2つ持つマージコミットができます。変更した場所が重なっていなければ、gitが自動でまとめてくれます。'},
-{id:'conflict',t:'コンフリクトを解決する',s:'main では開店が8時に、feature/night では閉店が22時に変わりました。同じ行なので自動ではまとめられません。両方を生かして「8:00-22:00」にします。',msg:'',
+{id:'conflict',t:'コンフリクトを解決する',s:'main では開店が8時に、feature/night では閉店が22時に変わりました。同じ行なので自動ではまとめられません。両方を生かして「8:00-22:00」にします。',msg:'営業時間を8時から22時に統一',
  init:()=>{const s=start();r(s,'git switch -c feature/night');ci(s,'夜の営業を始める',{'index.html':rep('9:00-18:00','9:00-22:00')});r(s,'git switch main');ci(s,'朝の開店を早める',{'index.html':rep('9:00-18:00','8:00-18:00')});return s},st:[
  {t:'feature/night を取り込む（ここでぶつかる）',h:'git merge feature/night',ok:s=>s.op&&s.op.k==='merge'},
  {t:'index.html を開き、印を消して 8:00-22:00 に直す',e:ed('index.html',c=>c.replace(/<{7}[\s\S]*?>{7}[^\n]*/,'<p>営業時間 8:00-22:00</p>').replace(/営業時間 \d+:00-\d+:00/,'営業時間 8:00-22:00')),ok:s=>has(s.wt,'index.html','8:00-22:00')&&!G.marks(s.wt['index.html'])},
@@ -474,7 +474,7 @@ return[
  {t:'入れ忘れた menu.txt を add する',h:'git add menu.txt',ok:s=>has(s.idx,'menu.txt','ソーダ')},
  {t:'直前のコミットを正しいメッセージで作り直す',h:'git commit --amend -m "クリームソーダを追加"',ok:s=>{const c=H(s);return has(c.t,'menu.txt','ソーダ')&&has(c.t,'index.html','ソーダ')&&!c.m.includes('追可')&&!ms(s,'main').some(m=>m.includes('追可'))}}],
  k:'amendは直前のコミットを新しいコミットに置き換えます。ハッシュが変わるので、すでにpushしてほかの人が使っているコミットには使いません。'},
-{id:'wrong',t:'間違えてmainにコミットした',s:'新しいブランチを作るつもりが、main に直接コミットしていました。まだpushしていません。コミットを feature/morning に移し、main は元に戻します。',msg:'',
+{id:'wrong',t:'間違えてmainにコミットした',s:'新しいブランチを作るつもりが、main に直接コミットしていました。まだpushしていません。コミットを feature/morning に移し、main は元に戻します。',msg:'',br:'feature/morning',
  init:()=>{const s=start(true);ci(s,'モーニングを追加',{'menu.txt':add('モーニング 600円')});return s},st:[
  {t:'今の場所に feature/morning の名札を付ける',h:'git branch feature/morning',ok:s=>ms(s,'feature/morning').includes('モーニングを追加')},
  {t:'main を1つ前に戻す',h:'git reset --hard HEAD~1',ok:s=>s.br.main===s.rem.main&&ms(s,'feature/morning').includes('モーニングを追加')},
@@ -531,6 +531,60 @@ return[
  k:'rebaseはコミットを作り直すので、push済みなら強制pushが必要です。--force-with-lease は、ほかの人が更新していたら止まります。main のような共有ブランチはrebaseしません。'}]},
 {g:'自由に練習',c:0,l:[{id:'free',t:'自由に練習',s:'リモートもブランチもある練習場です。好きなコマンドを試してください。失敗しても「1つ戻す」で戻せます。',msg:'変更を保存',
  init:()=>{const s=start(true);r(s,'git switch -c feature/drink');ci(s,'紅茶を追加',{'drink.txt':'紅茶 480円'});r(s,'git switch main');ci(s,'営業時間を変更',{'index.html':rep('18:00','19:00')});mate(s,'main','定休日を追加',{'style.css':add('p { margin: 8px; }')});return s},st:[],k:''}]}]})();
+
+/* ---------- 入力候補：入力済みの単語 a と今の状態 s から、次の単語を返す ---------- */
+var Suggest=(()=>{const G=Git;
+const uniq=l=>[...new Set(l)],OPS=['merge','rebase','cherry-pick','revert'];
+const top=s=>['status','diff','add','commit','log','switch','branch','merge','restore','reset','revert','reflog','stash','cherry-pick','rebase',...(s.rem?['push','pull','fetch','remote']:[]),'show','checkout','tag','rm','mv','clean'];
+/* 課題の msg は文字列、または「対象ファイル → メッセージ」の表。表のときは今のファイルに合うものだけを出す */
+function msgs(s,m){const x=G.st(s),sg=x.staged.map(q=>q.p),ch=uniq([...x.unstaged.map(q=>q.p),...x.untracked]),P=sg.length?sg:ch;
+ if(m.msg&&typeof m.msg==='object'){const hit=P.filter(p=>m.msg[p]).map(p=>m.msg[p]);return hit.length?hit:Object.values(m.msg)}
+ if(m.msg)return[m.msg];if(P.length===1){const p=P[0],h=G.ht(s);return[p+(h[p]===undefined?'を追加':s.wt[p]===undefined?'を削除':'を更新')]}return['変更を保存']}
+function next(a,s,m,sel){
+ if(!a.length)return[...top(s).map(q=>'git '+q),'echo','cat','ls','touch','rm','help','clear'];
+ const x=G.st(s),wt=G.keys(s.wt),tr=G.keys(s.idx),un=x.unstaged.map(q=>q.p),sg=x.staged.map(q=>q.p),chg=uniq([...x.conf,...un,...x.untracked]);
+ if(a[0]!=='git'){const l=a[a.length-1];
+  if(a[0]==='echo')return a.length<2?[m.echo?`"${m.echo}"`:'"テスト"']:l==='>'||l==='>>'?uniq([...(m.echo?['.gitignore']:[]),...wt,'.gitignore','memo.txt']):a.some(q=>q[0]==='>')?[]:['>','>>'];
+  return a[0]==='cat'||a[0]==='rm'?wt.filter(q=>!a.includes(q)):a[0]==='touch'&&a.length<2?['memo.txt']:a[0]==='ls'&&a.length<2?['-a']:[]}
+ if(a.length<2)return top(s);
+ const c=a[1],r=a.slice(2),l=r[r.length-1],has=(...q)=>q.some(z=>r.includes(z)),pos=r.filter(q=>q[0]!=='-');
+ if(s.op&&s.op.k===c&&OPS.includes(c))return r.length?[]:['--continue',...(c==='rebase'?['--skip']:[]),'--abort'];
+ const cur=s.head.b,oth=Object.keys(s.br).filter(q=>q!==cur),rt=Object.keys(s.rt).map(q=>'origin/'+q),far=Object.keys(s.rt).filter(q=>!s.br[q]);
+ const nb=()=>{const n=m.br&&!s.br[m.br]?m.br:'feature/new';return s.br[n]?[]:[n]};
+ const h=G.hid(s),mine=h?G.anc(s,h):new Set(),all=Object.values(s.commits).filter(q=>!q.r).sort((p,q)=>q.n-p.n),tag=q=>[q.id,q.id+' '+q.m];
+ const pick=f=>{const L=all.filter(q=>q.p.length<2&&f(q)).slice(0,6);return[...(sel&&s.commits[sel]&&!L.some(q=>q.id===sel)?[tag(s.commits[sel])]:[]),...L.map(tag)]};
+ const back=()=>{const n=h?G.line(s,h).length:0;return['HEAD~1','HEAD~2','HEAD~3'].slice(0,Math.max(0,n-1))};
+ const go={
+  status:()=>['-s'],
+  add:()=>has('.','-A')?[]:chg.length?['.',...chg]:['.'],
+  commit:()=>l==='-m'||l==='-am'?msgs(s,m).map(q=>`"${q}"`):has('--amend')?(has('-m','--no-edit')?[]:['-m','--no-edit']):r.length?[]:['-m','-am','--amend',...(s.op?['--no-edit']:[])],
+  log:()=>['--oneline','--graph','--all',...(pos.length?[]:oth)],
+  diff:()=>[...(has('--staged')||pos.length?[]:['--staged']),...(has('--staged')?sg:un),...(pos.length||has('--staged')?[]:['HEAD',...oth])],
+  switch:()=>l==='-c'?nb():r.length?[]:[...oth,'-c',...far,...(s.prev?['-']:[])],
+  checkout:()=>l==='-b'?nb():l==='--'?un:r.length?[]:[...oth,'-b',...far,...(un.length?['--']:[])],
+  branch:()=>has('-d','-D')?oth:l==='-m'?nb():r.length?[]:[...nb(),'-d','-D','-m','-a','-v'],
+  merge:()=>pos.length?[]:[...oth,...rt,'--no-ff'],
+  restore:()=>has('--staged')?[...sg,...(sg.length>1?['.']:[])]:['--staged',...un,...(un.length>1?['.']:[])],
+  reset:()=>pos.length?[]:[...(r.length?[]:['--soft','--mixed','--hard']),...back(),...(s.ref.length>1?['HEAD@{1}']:[]),...rt,...(sel?[tag(s.commits[sel])]:[]),...(r.length?[]:sg)],
+  revert:()=>pos.length?[]:[...pick(q=>mine.has(q.id)&&q.p.length),'HEAD'],
+  'cherry-pick':()=>pick(q=>!mine.has(q.id)),
+  show:()=>pos.length?[]:['HEAD',...pick(q=>mine.has(q.id))],
+  stash:()=>r.length?(l==='push'?['-u']:[]):s.stash.length?['pop','list','show','apply','drop','push','-u']:['-u','push','list'],
+  rebase:()=>pos.length?[]:[...oth,...rt],
+  push:()=>pos.length>1?[]:pos.length?[...(cur?[cur]:[]),...oth]:[...(!s.up[cur]&&!has('-u')?['-u']:[]),'origin',...(r.length?[]:[...(s.up[cur]?['-u']:[]),'--force-with-lease'])],
+  pull:()=>pos.length>1?[]:pos.length?Object.keys(s.rem||{}):[...(r.length?[]:['--rebase','--no-rebase']),'origin'],
+  fetch:()=>r.length?[]:['origin'],
+  remote:()=>r.length?[]:['-v'],
+  tag:()=>l==='-d'?Object.keys(s.tags):r.length?[]:[...(s.tags['v1.0']?['v1.1']:['v1.0']),...(Object.keys(s.tags).length?['-d']:[])],
+  rm:()=>[...(r.length?[]:['--cached']),...tr],
+  mv:()=>pos.length?[]:tr,
+  clean:()=>r.length?[]:['-n','-f']};
+ return Object.prototype.hasOwnProperty.call(go,c)?go[c]():[]}
+/* v は入力欄の文字列。入力途中の単語があれば、それで始まる候補に絞る */
+return(v,s,m,sel)=>{const g=v.split('&&').pop(),k=g.match(/"[^"]*"?|'[^']*'?|\S+/g)||[],p=/\s$/.test(g)||!k.length?'':k.pop();
+ const get=a=>{const seen=new Set(a.slice(a[0]==='git'?2:1));return next(a,s,m,sel).map(q=>Array.isArray(q)?q:[q,q]).filter(q=>!seen.has(q[0]))};
+ const L=get(k);if(!p)return L;const pre=L.filter(q=>q[0].startsWith(p)&&q[0]!==p);
+ return L.some(q=>q[0]===p)?[...pre,...get([...k,p]).filter(q=>!pre.some(z=>z[0]===q[0]))]:pre}})();
 </script>
 
 <script>
@@ -582,13 +636,7 @@ function drawMap(){
  $('train').style.pointerEvents='none';
  const c=sel&&s.commits[sel];$('info').innerHTML=c?`<code><b>${c.id}</b></code><span><b>${esc(c.m)}</b></span><span>変更: ${esc(G.keys(G.treeOf(s,c.p[0]),c.t).filter(p=>G.treeOf(s,c.p[0])[p]!==c.t[p]).join('、')||'なし')}</span>${rl.has(c.id)?'<span>リモートにだけあるコミットです</span>':`<button id="useh">ハッシュを入力欄に入れる</button>`}`:`<span>電車の位置が今いる場所（HEAD）です。駅を押すと詳細が見られます。${rl.size?'点線の先は、まだ受け取っていないリモートのコミットです。':''}${L.some(q=>!live.has(q.id)&&!rl.has(q.id))?'薄い駅は、どのブランチからもたどれなくなったコミットです。':''}</span>`}
 
-function chips(){const v=$('cmd').value,t=v.trim(),s=S.s,e=v===''||/\s$/.test(v),k=t.split(/\s+/),b=Object.keys(s.br),f=G.keys(s.wt,s.idx),x=G.st(s),chg=[...x.conf,...x.unstaged.map(q=>q.p),...x.untracked];let r;
- const top=['git status','git diff','git add','git commit','git log','git switch','git branch','git merge','git restore','git reset','git revert','git reflog','git stash','git cherry-pick','git rebase',...(s.rem?['git push','git pull','git fetch']:[])];
- if(!t)r=top;else if(k[0]==='git'&&(k.length<2||k.length===2&&!e))r=top.map(q=>q.slice(4)).filter(q=>!k[1]||q.startsWith(k[1])&&q!==k[1]);
- if(!r||!r.length){const op=['--continue','--abort'],o=b.filter(q=>q!==s.head.b),ids=sel?[sel]:[];
-  r=({status:[],add:['.',...chg],commit:['-m',...(M().msg?[`"${M().msg}"`]:['"変更を保存"']),'-am','--amend','--no-edit'],log:['--oneline','--graph','--all'],diff:['--staged',...x.unstaged.map(q=>q.p)],switch:['-c',...o,...(s.br.main?[]:['main'])],checkout:['-b',...o],branch:['-d','-a',...o],merge:[...o,...Object.keys(s.rt).map(q=>'origin/'+q),'--no-ff','--abort'],restore:['--staged',...[...new Set([...x.unstaged,...x.staged].map(q=>q.p))]],reset:['--soft','--hard','HEAD~1','HEAD~2','HEAD~3','HEAD@{1}',...ids],revert:[...ids,'HEAD',...op],stash:['pop','list','-u'],'cherry-pick':[...ids,...op],rebase:[...o,...Object.keys(s.rt).map(q=>'origin/'+q),...op],push:['-u','origin',...b,'--force-with-lease'],pull:['--rebase','--no-rebase'],show:[...ids,'HEAD']}[k[1]])||(k[0]==='cat'||k[0]==='rm'?f:[]);
-  r=r.filter(q=>!k.includes(q))}
- $('chips').innerHTML=r.map(q=>`<button type="button" data-c="${esc(q)}">${esc(q)}</button>`).join('')}
+function chips(){$('chips').innerHTML=Suggest($('cmd').value,S.s,M(),sel).map(([q,l])=>`<button type="button" data-c="${esc(q)}">${esc(l)}</button>`).join('')}
 
 function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
  $('mt').textContent=m.t;$('ms').textContent=m.s;$('prog').textContent=`${Object.keys(S.clear).length} / ${all.length-1} クリア`;
@@ -611,7 +659,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.st');if(
  if(d.m){$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);begin(d.m);scrollTo({top:0});if(S.m)$('mt').scrollIntoView({block:'nearest'})}
  else if(d.id){sel=sel===d.id?null:d.id;drawMap();chips()}
  else if(d.f!==undefined)openEd(d.f);
- else if(d.c){const c=$('cmd'),v=c.value;let r;if(!v.trim())r=d.c;else if(/\s$/.test(v))r=v+d.c;else{const k=v.trim().split(/\s+/),l=k[k.length-1];r=d.c.startsWith(l)&&k.length>1?v.slice(0,v.length-l.length)+d.c:v+' '+d.c}put(r+' ')}
+ else if(d.c){const c=$('cmd'),v=c.value;let r;if(!v.trim())r=d.c;else if(/\s$/.test(v))r=v+d.c;else{const k=v.trim().split(/\s+/),l=k[k.length-1];r=d.c.startsWith(l)?v.slice(0,v.length-l.length)+d.c:v+' '+d.c}put(r+' ')}
  else switch(b.id){
  case'mbtn':b.setAttribute('aria-expanded',$('menu').classList.toggle('open'));break;
  case'hbtn':hint=!hint;render();break;
