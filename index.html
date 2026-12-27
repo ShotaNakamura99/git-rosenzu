@@ -99,15 +99,17 @@ main{display:flex;flex-direction:column}
 #win:not([hidden]){animation:rise .35s ease-out}@keyframes rise{0%{transform:translateY(12px);opacity:0}}
 .vh{position:absolute;clip-path:inset(50%)}
 #win .go{background:var(--sign);color:var(--black)}
-/* 実践(.p)ではヒントを開いてもボタンが動かないように、リストの位置を保つ */
-.sign.p #hint{order:1}.sign.p #win{order:2}
-@media(min-width:760px) and (max-width:1199px){.sign{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}#intro,#todo{grid-column:1}#hint,.sign:not(.p) #win{grid-column:2;grid-row:1/3;align-self:start}.sign.p #todo{grid-column:2;grid-row:1/3}.sign.p #hint{grid-column:1;grid-row:2}}
-@media(min-width:1200px){.sign{column-gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.85fr)}#intro,#hint,#todo{grid-row:1}#intro{grid-column:1}#hint{grid-column:2}#todo{grid-column:3}.sign:has(#hint[hidden]) #intro{grid-column:1/3}.sign h2{font-size:28px}}
+#hint .go{background:var(--black);color:#fff}
+.files #hint{border:3px solid var(--sign);color:var(--black);margin-bottom:14px}
+@media(min-width:760px){.sign{column-gap:24px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}#ms{max-width:none}#ms .ph{display:inline}}
+@media(min-width:760px) and (max-width:1199px){.sign{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+@media(min-width:1200px) and (max-width:1399px){.sign{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr)}}
+@media(min-width:1200px){.sign h2{font-size:28px}}
 </style>
 <section class="sign" aria-label="課題">
 <div id="intro"><span id="phase"></span><h2 id="mt"></h2><p id="ms"></p><p id="cl"></p></div>
-<div id="hint" hidden></div>
 <div id="todo"><h3 id="todoh">やること</h3><ol id="steps"></ol><div class="row" id="acts"><button id="hbtn">ヒントを見る</button><button id="undo">1つ戻す</button><button id="reset">最初から</button></div></div>
+<div id="hint" hidden></div>
 <div id="win" hidden role="status"></div>
 </section>
 
@@ -128,13 +130,13 @@ main{display:flex;flex-direction:column}
 
 <style>
 .desk{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.desk{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+@media(min-width:760px){.desk{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}@media(min-width:760px) and (max-width:1199px){.desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .term{background:var(--term);color:#e9edf1;display:flex;flex-direction:column}
 #out{flex:1 0 260px;contain:size;display:flex;flex-direction:column}
 #tip{flex:none;max-height:calc(100% - 76px);overflow:auto;background:light-dark(#fff8d6,#2c2a1c);color:var(--ink);border-top:1px solid var(--line);padding:8px 16px;font-size:14px;line-height:1.55}#tip .p{color:light-dark(#006a3c,#7fe0ac);font-weight:700}#tip .x{font-weight:700}#tip .p,#tip .x{display:inline-block;margin-right:20px}
 #log{flex:1 1 0;min-height:0;overflow:auto;padding:12px 16px;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-@media(min-width:760px){#out{flex-basis:310px}.term::after{content:"";flex:.5 0 24px;background:var(--bg)}}
-@media(min-width:760px) and (max-height:950px){#out{flex-basis:204px}}
+/* 高さは画面だけで決める（右の「ステップ」の長さで入力欄が動かないように） */
+@media(min-width:760px){#out{flex:0 0 clamp(204px,calc(100dvh - 590px),460px)}.term::after{content:"";flex:1 0 24px;background:var(--bg)}}
 #log .c{color:#fff;font-weight:600;margin-top:8px}#log .e{color:#ff9b8e}#log .p{color:#7fe0ac}#log .m{color:#ff9b8e}
 #chips{min-height:56px;display:flex;gap:6px;overflow-x:auto;padding:6px 16px}
 #chips button{flex:none;background:#333b45;color:#fff;font:14px var(--mono);padding:4px 12px}
@@ -158,7 +160,7 @@ form [type=submit]{background:var(--sign);color:var(--black)}
 #rest button{font:14px var(--mono)}
 #rest .nf{flex-basis:100%;margin-top:4px}#rest .nf button{font:700 14px "Zen Kaku Gothic New","Hiragino Sans",sans-serif;background:none;border:2px dashed var(--sub)}
 #extra{font-size:14px;color:var(--sub);margin-top:12px}#extra p{margin-top:2px}
-footer{background:var(--black);color:#fff;padding:14px clamp(16px,3vw,32px);font-size:14px}
+footer{background:var(--sign);color:var(--black);padding:14px clamp(16px,3vw,32px);font-size:14px}
 dialog{border:0;border-radius:10px;padding:18px;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}
 dialog h3{font:600 17px var(--mono)}
@@ -693,7 +695,7 @@ const M=()=>all.find(m=>m.id===S.m);
 const jp=t=>{let d=0,c='';const L=[[]];const cut=()=>{L[L.length-1].push(c);c=''};for(const x of t){if(x==='「'&&!d&&c.length>7)cut();c+=x;if(x==='「'||x==='（')d++;else if(x==='」'||x==='）')d--;if(d)continue;if(x==='。'){cut();L.push([])}else if(x==='、'&&c.length>5)cut()}
  if(c)L[L.length-1].push(c);return L.filter(l=>l.length).map(l=>`<span class="ln">${l.map(q=>`<span class="ph">${esc(q)}</span>`).join('')}</span>`).join('')};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function begin(id){S.m=id;S.s=M().init();S.s.used={};S.n=0;S.log=[];S.tip=[['n',id==='free'?'練習場を開きました。help で使えるコマンドが見られます。':M().p?'実践です。使うコマンドを考えて、入力してみましょう。困ったら「ヒントを見る」を押します。':'上の説明を読んで、コマンドを下の欄に入力してみましょう。<ファイル名> などの部分は、実際の名前に置き換えます。']];hist=[];sel=null;hint=false;$('cmd').value='';render()}
+function begin(id){S.m=id;S.s=M().init();S.s.used={};S.n=0;S.log=[];S.tip=[['n',id==='free'?'練習場を開きました。help で使えるコマンドが見られます。':M().p?'実践です。使うコマンドを考えて、入力してみましょう。困ったら「ヒントを見る」を押します。':'「ステップ」を読んで、コマンドを下の欄に入力してみましょう。<ファイル名> などの部分は、実際の名前に置き換えます。']];hist=[];sel=null;hint=false;$('cmd').value='';render()}
 const snap=()=>{hist.push(JSON.stringify([S.s,S.n]));if(hist.length>60)hist.shift()};
 function judge(){const a=S.n,q=M().st;judge0();for(let i=a;i<S.n;i++)S.tip.push(['p','✓ 達成: '+q[i].t]);if(S.n>a&&S.n<q.length){S.tip.push(['x','次は: '+q[S.n].t])}
  if(S.n>a&&S.n===q.length){$('cmd').blur();setTimeout(()=>{const w=$('win'),r=w.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)w.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},700)}}
@@ -737,12 +739,14 @@ function drawMap(){
 
 function chips(){$('chips').innerHTML=Suggest($('cmd').value,S.s,M(),sel).map(([q,l])=>`<button type="button" data-c="${esc(q)}">${esc(l)}</button>`).join('')}
 
+/* 「ステップ」は、広い画面では作業ツリーの上、狭い画面では「やること」の下に置く */
+const wide=matchMedia('(min-width:760px)'),placeHint=()=>wide.matches?document.querySelector('.files').prepend($('hint')):$('todo').after($('hint'));wide.addEventListener('change',placeHint);placeHint();
 function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
  $('mt').textContent=m.t;$('ms').innerHTML=jp(m.s);$('prog').textContent=`${Object.keys(S.clear).length} / ${all.length-1} クリア`;
  $('menu').innerHTML=Missions.map(g=>`<h3 style="--c:var(--c${g.c})">${g.g}</h3><ul style="--c:var(--c${g.c})">${g.l.map(q=>`<li class="${S.clear[q.id]?'ok':''}"><button data-m="${q.id}" ${q.id===S.m?'aria-current="true"':''}>${q.p?'<span class="tag">実践</span>':''}${q.id==='free'?'練習場を開く':q.t}${S.clear[q.id]?'<span style="position:absolute;clip-path:inset(50%)">（クリア済み）</span>':''}</button></li>`).join('')}</ul>`).join('');
  $('steps').innerHTML=st.map((q,i)=>`<li class="${i<S.n?i>=seenN?'ok new':'ok':i===S.n?'now':''}"><span>${esc(q.t)}</span>${i<S.n?'<span class="vh">（完了）</span>':''}</li>`).join('');seenN=S.n;
  const q=st[S.n],lv=+hint,learn=!m.p,show=!!q&&(learn||lv>0),H=z=>typeof z.h==='function'?z.h(s):z.h;
- $('phase').hidden=!st.length;$('phase').className=m.p?'p':'';$('phase').textContent=m.p?'実践':'学ぶ';$('todoh').hidden=!st.length;document.querySelector('.sign').classList.toggle('p',!!m.p);
+ $('phase').hidden=!st.length;$('phase').className=m.p?'p':'';$('phase').textContent=m.p?'実践':'学ぶ';$('todoh').hidden=!st.length;
  $('cl').hidden=!st.length;$('cl').innerHTML=m.p?'ここまでに学んだコマンドを、自分で選んで使います。':'覚えるコマンド: '+[...new Set(st.filter(z=>z.h).flatMap(z=>Explain(H(z)).map(e=>e.rows[0][0])))].map(z=>`<code>${esc(z)}</code>`).join('');
  $('hbtn').hidden=!st.length||done||learn;$('hbtn').textContent=['ヒントを見る','答えを見る','ヒントを閉じる'][lv];$('undo').disabled=!hist.length;
  $('hint').hidden=!show;if(show){const R=e=>`<dl>${e.rows.map(([a,b,o])=>`<dt>${esc(a)}</dt><dd>${o?`<code>${esc(o)}</code> `:''}${esc(b)}</dd>`).join('')}</dl>`,full=learn||lv>1,nw=q.e&&s.wt[q.e.f]===undefined;
@@ -766,7 +770,8 @@ const TKEY='git-rosenzu-tour';let ti=0,tl=[];
 function tourSteps(){const sm=getComputedStyle($('mbtn')).display!=='none',one=S.m===all[0].id&&S.n===0,q=innerWidth<760?'「?」':'「使い方」';
  const again=`この説明は、右上の${q}からいつでも見直せます。`;return[
  ['Git路線図へようこそ','gitのコマンドを、実際に打ちながら学べる練習場です。本物のファイルには影響しないので、失敗しても大丈夫です。まず、画面の見方を紹介します。'],
- ['課題','白い枠に、今のステップで使うコマンドの書き方と意味が出ます。「やること」の一覧では、赤い丸が今のステップです。間違えたら「1つ戻す」で戻せます。',innerWidth<760?'#todo'+($('hint').hidden||$('todo').offsetHeight+$('hint').offsetHeight>innerHeight-340?'':',#hint'):document.querySelector('.sign').offsetHeight>innerHeight-330?'#todo':'.sign'],
+ ['課題','課題の内容と、「やること」の一覧です。赤い丸が、今のステップです。間違えたら「1つ戻す」で戻せます。',innerWidth<760||document.querySelector('.sign').offsetHeight>innerHeight-330?'#todo':'.sign'],
+ ...($('hint').hidden?[]:[['ステップ','今のステップで使うコマンドの書き方と、その意味が出ます。ここを読んでから、コマンドを打ちます。','#hint']]),
  ['ファイル','お店のホームページを作っているファイルです。名前を押すと、中身を見たり書き換えたりできます。新しく作るときは「ファイルの新規作成」を押します。','#rest'],
  ['作業ツリー','ファイルを書き換えると、まずここに出ます。まだ記録していない、作業中の変更です。','.two>div:first-child'],
  ['ステージ','次に記録するファイルを置く場所です。git add を実行すると、作業ツリーからここへ移ります。','.two>div:last-child'],
