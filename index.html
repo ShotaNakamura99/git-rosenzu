@@ -103,8 +103,8 @@ main{display:flex;flex-direction:column}
 .files #hint{border:3px solid var(--sign);color:var(--black);margin-bottom:14px}
 @media(min-width:760px){.sign{column-gap:24px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}#ms{max-width:none}#ms .ph{display:inline}}
 @media(min-width:760px) and (max-width:1199px){.sign{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
-@media(min-width:1200px) and (max-width:1399px){.sign{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr)}}
-@media(min-width:1200px){.sign h2{font-size:28px}}
+/* 「やること」は「学ぶ」の文章の長さに合わせて、そのすぐ右に置く */
+@media(min-width:1200px){.sign{column-gap:40px;grid-template-columns:minmax(500px,max-content) minmax(270px,1fr)}.sign h2{font-size:28px}}
 </style>
 <section class="sign" aria-label="課題">
 <div id="intro"><span id="phase"></span><h2 id="mt"></h2><p id="ms"></p><p id="cl"></p></div>
