@@ -195,6 +195,14 @@ dialog .go{background:var(--ink);color:var(--bg)}
 #card.nudge{animation:nudge .3s}@keyframes nudge{30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
 #spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px #000000b8;outline:3px solid var(--sign);transition:left .3s,top .3s,width .3s,height .3s}
 #spot.no{outline:0}
+#tour.pre #spot,#tour.pre #arr,#tour.pre #card{visibility:hidden;animation:none}
+#tour.cel #spot{animation:fade .3s}#tour.cel #arr{animation:fade .3s 1s both}#tour.cel #card{animation:cel .45s 1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes fade{0%{opacity:0}}@keyframes cel{0%{opacity:0;visibility:hidden;transform:scale(.85)}}
+#tour.cel #card h3{display:flex;align-items:center;gap:10px;font-size:26px}#tour.cel #card h3::before{content:"✓";flex:none;width:34px;height:34px;border-radius:50%;background:#007a45;color:#fff;font:900 22px/34px sans-serif;text-align:center}
+#conf{position:fixed}#conf i{position:absolute;width:9px;height:9px;margin:-4px;border-radius:2px;opacity:0;animation:conf .9s cubic-bezier(.1,.7,.3,1)}@keyframes conf{0%{opacity:1;transform:none}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(260deg)}}
+.dots{display:inline-flex;gap:5px;margin-left:10px;vertical-align:middle}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots .on{background:var(--ink)}
+#steps.hold li.new{color:inherit;text-decoration:none;font-weight:900}#steps.hold li.new::before{animation:none;background:#fff;border:3px solid #d8200f}#steps.hold li.now{font-weight:inherit}#steps.hold li.now::before{border-color:var(--black)}
+#steps li.new{text-decoration:none}#steps li.new span:first-child{background:linear-gradient(currentColor,currentColor) 0 55%/100% 2px no-repeat;animation:strike .45s .2s ease-out backwards}#steps.hold li.new span:first-child{background:none;animation:none}@keyframes strike{0%{background-size:0 2px}}
 #card{position:fixed;width:min(540px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:3px solid var(--sign);border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px #0006}
 #card h3{font:900 19px/1.35 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;margin-bottom:6px}
 #card p{font-size:16px;line-height:1.75;word-break:auto-phrase;line-break:strict}#card p b{font-weight:inherit;white-space:nowrap}
@@ -202,7 +210,7 @@ dialog .go{background:var(--ink);color:var(--bg)}
 #card .go{background:var(--sign);color:var(--black)}#tc{white-space:nowrap}@media(max-width:480px){#tour.live #tc:not(:empty){flex:1 0 100%}}
 #arr{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--sign);transform:rotate(45deg)}
 </style>
-<dialog id="tour" aria-labelledby="th" aria-describedby="tp"><div id="spot"></div><div id="arr"></div><div id="card" tabindex="-1"><div aria-live="polite"><h3 id="th"></h3><p id="tp"></p><p id="ty" hidden></p><p id="tw" class="note" hidden></p></div><div class="row"><span id="tc"></span><button id="tskip">スキップ</button><button id="tback">戻る</button><button class="go" id="tnext">次へ</button></div></div></dialog>
+<dialog id="tour" aria-labelledby="th" aria-describedby="tp"><div id="spot"></div><div id="arr"></div><div id="conf" aria-hidden="true"></div><div id="card" tabindex="-1"><div aria-live="polite"><h3 id="th"></h3><p id="tp"></p><p id="ty" hidden></p><p id="tw" class="note" hidden></p></div><div class="row"><span id="tc"></span><button id="tskip">スキップ</button><button id="tback">戻る</button><button class="go" id="tnext">次へ</button></div></div></dialog>
 <dialog id="dlg"><h3 id="dt"></h3><p id="dh" style="font-size:15px;margin-top:4px"></p><input id="dn" aria-label="ファイル名" placeholder="ファイル名（例: news.txt）"><textarea id="dx" rows="8" aria-label="ファイルの内容" placeholder="ファイルの内容" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="row"><button class="go" id="ds">保存</button><button id="dc">キャンセル</button></div></dialog>
 
 <script id="engine">
@@ -793,8 +801,8 @@ function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
 /* 使い方ガイド（「使い方」ボタンで開く）：対象を照らして、矢印つきの吹き出しで順に説明する */
 let ti=0,tl=[];
 /* 体験課題の案内：ステップごとに説明を出し、操作が終わると次へ進む。4つ目がある項目は、その操作が終わるのを待つ */
-let live=false,cn=1/0;const INP='#chips,#form';
-function coachSteps(n=S.n,cnt){const K=c=>`<code>${esc(c)}</code>`,q=M().st[n],c=q&&q.h?K(typeof q.h==='function'?q.h(S.s):q.h):'',f=esc(G.keys(S.s.wt)[0]||''),sm=getComputedStyle($('mbtn')).display!=='none',B=[[
+let live=false,cn=1/0,cel=0,ct=0;const INP='#chips,#form';
+function coachSteps(n=S.n){const K=c=>`<code>${esc(c)}</code>`,q=M().st[n],c=q&&q.h?K(typeof q.h==='function'?q.h(S.s):q.h):'',f=esc(G.keys(S.s.wt)[0]||''),sm=getComputedStyle($('mbtn')).display!=='none',B=[[
   ['ようこそ','ここは、gitを実際に動かしながら学べる練習場です。まず、ファイルを1つ作って記録するまでを、一緒に体験しましょう。本物のファイルには影響しないので、失敗しても大丈夫です。'],
   ['やること','今回やることの一覧です。赤い丸が今のステップで、終わるとチェックが付きます。間違えたときは「1つ戻す」で戻せます。','#todo'],
   ['ステップ','今のステップの説明と、コマンドの書き方が出ます。迷ったらここを見ます。','#hint'],
@@ -809,9 +817,18 @@ function coachSteps(n=S.n,cnt){const K=c=>`<code>${esc(c)}</code>`,q=M().st[n],c
   ['git commit で記録する',`説明を付けて記録します。${c} と打って、「実行」を押してください。" " の中が説明で、自分の言葉に変えてもかまいません。`,INP,'git commit を実行する']],[
   ['リポジトリに記録されました','記録（コミット）が1つ、駅になりました。記録するたびに、駅が右に増えていきます。電車がいる駅が、今いる場所です。','#map,#info'],
   ['課題一覧',`${sm?'このボタンで一覧が開きます。':''}ここから先は、「学ぶ」課題でコマンドを覚えて、「実践」課題で試します。この体験も、一覧からいつでもやり直せます。`,sm?'#mbtn':'#menu'],
-  ['体験はここまでです','「次へ」のボタンを押して、最初の課題に進みましょう。','#win']]];return cnt?B.map(x=>x.length):B[n]}
-function coach(i){live=true;cn=S.n;tl=coachSteps();$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').classList.add('live');if(!$('tour').open)$('tour').show();tourGo(i<0?tl.length-1:i)}
-function coachSync(){if(!live&&M().intro&&S.off){if(S.n>cn){S.off=0;$('guide').hidden=true;save();coach(0)}else cn=S.n;return}if(!live||!$('tour').open)return;if(!M().intro)$('tour').close();else if(S.n!==cn)coach(S.n<cn?-1:0);else tourPlace()}
+  ['体験はここまでです','「次へ」のボタンを押して、最初の課題に進みましょう。','#win']]];return B[n]}
+/* ステップ完了：「やること」まで画面を動かし、消し込みを見せてから「完了！」の吹き出しを出す */
+const DONE=['gitを使う準備ができました。','お店のメニューができました。','次に記録するものを選べました。'];
+function cheerStop(){clearTimeout(ct);$('tour').classList.remove('pre','cel');$('steps').classList.remove('hold');$('conf').textContent=''}
+function cheer(){const y0=scrollY,T=$('tour').classList,L=$('steps').classList,go=(y,b)=>scrollTo({top:y,behavior:b});tourGo(0);const y1=scrollY;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const wait=(f,t)=>{ct=setTimeout(f,t)},show=()=>{go(y1,'instant');T.remove('pre');tourPlace(true);wait(()=>{L.remove('hold');burst();wait(()=>$('tnext').focus({preventScroll:true}),750)},400)};
+ go(y0,'instant');T.add('pre');L.add('hold');if(document.activeElement)document.activeElement.blur();
+ wait(()=>{if(Math.abs(scrollY-y1)<3)return show();go(y1,'smooth');const t=Date.now(),w=()=>Math.abs(scrollY-y1)<2||Date.now()-t>1200?show():wait(w,50);w()},450)}
+function burst(){const e=document.querySelector('#steps li.new');if(!e)return;const b=e.getBoundingClientRect(),n=S.n<M().st.length?14:32;$('conf').style.left=b.left+12+'px';$('conf').style.top=b.top+b.height/2+'px';
+ $('conf').innerHTML=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,d=n>20?60+i%4*32:40+i%3*20;return`<i style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;background:${['#ffd400','#1f6fb5','#d8200f','#00a35c','#fff'][i%5]}"></i>`}).join('')}
+function coach(i,done){live=true;cn=S.n;tl=coachSteps();cel=done?1:0;if(done){const q=M().st[S.n];tl.unshift(q?[`ステップ${S.n} 完了！`,`${DONE[S.n-1]||''}<br>次は「${q.t}」です。`,'#list']:['全ステップ 完了！','最初の記録ができました。<br>gitの基本の流れを、ひと通り体験できました。','#list'])}$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').classList.add('live');if(!$('tour').open)$('tour').show();if(done)cheer();else tourGo(i<0?tl.length-1:i)}
+function coachSync(){if(!live&&M().intro&&S.off){if(S.n>cn){S.off=0;$('guide').hidden=true;save();coach(0,1)}else cn=S.n;return}if(!live||!$('tour').open)return;if(!M().intro)$('tour').close();else if(S.n!==cn)S.n<cn?coach(-1):coach(0,1);else tourPlace()}
 function coachNote(t){$('tw').textContent=t;$('tw').hidden=false;tourPlace(true)}
 /* 案内中は、照らしている場所と吹き出しだけを押せるようにする */
 for(const t of['mousedown','click'])document.addEventListener(t,e=>{if(!live||!$('tour').open||$('dlg').open||e.target===document.documentElement||e.target.closest('#card'))return;const q=tl[ti][2];if(q&&e.target.closest(q))return;e.preventDefault();e.stopPropagation();if(t==='click'){const c=$('card').classList;c.remove('nudge');void $('card').offsetWidth;c.add('nudge')}},true);
@@ -828,7 +845,7 @@ function tourSteps(){const sm=getComputedStyle($('mbtn')).display!=='none',one=S
  ['課題一覧',`${sm?'このボタンで一覧が開きます。':''}各章は「学ぶ」課題でコマンドを覚えてから、「実践」課題で試す流れです。初めての方は、上から順に進めるのがおすすめです。${again}`,sm?'#mbtn':'#menu'],
  ['コマンド入力欄','ここにgitのコマンドを打って「実行」を押すと、結果が黒い画面に出ます。上の候補を順に押しても組み立てられます。'+(one?'では、最初のコマンド git status を打って、「実行」を押してみましょう。':'では、課題の続きに進みましょう。'),'#chips,#form']]}
 function tourBox(q){const r=[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect());return{l:Math.min(...r.map(b=>b.left)),t:Math.min(...r.map(b=>b.top)),r:Math.max(...r.map(b=>b.right)),b:Math.max(...r.map(b=>b.bottom))}}
-function tourPlace(scroll){if(!$('tour').open)return;const q=tl[ti][2],sp=$('spot').style,c=$('card'),W=document.documentElement.clientWidth,H=innerHeight,w=c.offsetWidth,h=c.offsetHeight,P=5,GAP=18,M=12;
+function tourPlace(scroll){if(!$('tour').open)return;if($('tour').classList.contains('pre'))scroll=false;const q=tl[ti][2],sp=$('spot').style,c=$('card'),W=document.documentElement.clientWidth,H=innerHeight,w=c.offsetWidth,h=c.offsetHeight,P=5,GAP=18,M=12;
  const set=(x,y,side,ax,ay)=>{c.style.left=x+'px';c.style.top=y+'px';$('arr').hidden=!side;if(side){$('arr').style.left=ax+'px';$('arr').style.top=ay+'px'}},cl=(v,a,b)=>Math.max(a,Math.min(v,b));
  $('spot').classList.toggle('no',!q);
  if(!q){sp.left=W/2+'px';sp.top=H/2+'px';sp.width=sp.height='0px';set((W-w)/2,Math.max(M,(H-h)/2));return}
@@ -839,12 +856,12 @@ function tourPlace(scroll){if(!$('tour').open)return;const q=tl[ti][2],sp=$('spo
  const x=cl(mx-w/2,M,W-w-M),y=cl(my-h/2,M,H-h-M),ax=cl(mx,x+24,x+w-24),ay=cl(my,y+24,y+h-24);
  if(e+GAP+h+M<=H)set(x,e+GAP,1,ax,e+GAP);else if(t-GAP-h>=M)set(x,t-GAP-h,1,ax,t-GAP);
  else if(r+GAP+w+M<=W)set(r+GAP,y,1,r+GAP,ay);else if(l-GAP-w>=M)set(l-GAP-w,y,1,l-GAP,ay);else set(x,H-h-M)}
-function tourGo(i){ti=i;const[a,b]=tl[i],z=tl.length-1;$('th').textContent=a;$('tp').innerHTML=b.replace(/git (add|commit|status)|「[^」]{1,12}」/g,'<b>$&</b>');$('tc').textContent=`${i+1} / ${z+1}`;$('tback').hidden=!i;$('tskip').hidden=i===z;$('tnext').textContent=i===z?'始める':i?'次へ':'見方を見る';$('tskip').textContent='スキップ';$('tw').hidden=true;$('ty').hidden=true;$('tour').classList.remove('wait');
- if(live){const end=S.n>=M().st.length,w=tl[i][3];{const N=coachSteps(S.n,1),sum=l=>l.reduce((a,b)=>a+b,0);$('tc').textContent=`${sum(N.slice(0,S.n))+i+1} / ${sum(N)}`}$('ty').hidden=!w;$('ty').innerHTML=w?`<b>あなたの番です</b><span>${esc(w)}と、次の案内が出ます。</span>`:'';$('tour').classList.toggle('wait',!!w);$('tskip').hidden=!!w||end&&i===z;$('tskip').textContent='案内を閉じる';$('tnext').textContent=w?'やってみる':end&&i===z?'閉じる':!S.n&&!i?'始める':'次へ';
+function tourGo(i){cheerStop();ti=i;const[a,b]=tl[i],z=tl.length-1;$('th').textContent=a;$('tp').innerHTML=b.replace(/git (add|commit|status)|「[^」]{1,12}」/g,'<b>$&</b>');$('tc').textContent=`${i+1} / ${z+1}`;$('tback').hidden=!i;$('tskip').hidden=i===z;$('tnext').textContent=i===z?'始める':i?'次へ':'見方を見る';$('tskip').textContent='スキップ';$('tw').hidden=true;$('ty').hidden=true;$('tour').classList.remove('wait');
+ if(live){const end=S.n>=M().st.length,w=tl[i][3];{const L=M().st.length,c=cel&&!i,k=tl.length-cel,j=i-cel;$('tc').innerHTML=(c?`ステップ ${S.n} / ${L}`:end?'まとめ':`ステップ ${S.n+1} / ${L}`)+(c||k<2?'':`<span class="vh">（説明 ${k}つ中${j+1}つ目）</span><span class="dots" aria-hidden="true">${tl.slice(cel).map((_,x)=>`<i${x===j?' class="on"':''}></i>`).join('')}</span>`);$('tour').classList.toggle('cel',!!c)}$('tback').hidden=i<=cel;$('ty').hidden=!w;$('ty').innerHTML=w?`<b>あなたの番です</b><span>${esc(w)}と、ステップ完了です。</span>`:'';$('tour').classList.toggle('wait',!!w);$('tskip').hidden=!!w||end&&i===z;$('tskip').textContent='案内を閉じる';$('tnext').textContent=w?'やってみる':end&&i===z?'閉じる':!S.n&&!i?'始める':'次へ';
   if(S.n===1)for(const q of['.two','#map'])if((tl[i][2]||'').startsWith(q)){const c=document.querySelector(q);c.classList.remove('born');void c.offsetWidth;c.classList.add('born')}}
  tourPlace(true);if(live&&tl[i][2]===INP&&innerWidth>=760)$('cmd').focus({preventScroll:true});else $('tnext').focus({preventScroll:true})}
 function tourOpen(){if(M().intro){S.off=0;render();coach(0);return}live=false;$('tour').classList.remove('live');tl=tourSteps();$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').showModal();tourGo(0)}
-function coachEnd(){$('tour').close();if(live){live=false;if(M().intro){const q=tl[ti];S.off=1;render();if(q[3]&&S.n<M().st.length){if(q[2]!==INP)$('newf').focus({preventScroll:true});else if(innerWidth>=760)$('cmd').focus({preventScroll:true})}}}}
+function coachEnd(){cheerStop();$('tour').close();if(live){live=false;if(M().intro){const q=tl[ti];S.off=1;render();if(q[3]&&S.n<M().st.length){if(q[2]!==INP)$('newf').focus({preventScroll:true});else if(innerWidth>=760)$('cmd').focus({preventScroll:true})}}}}
 $('tour').addEventListener('close',()=>{if($('tour').open)return;if($('tour').classList.contains('live')){if(live)coachEnd();return}if(ti<tl.length-1)scrollTo({top:0,behavior:'instant'});else if(innerWidth>=760)$('cmd').focus({preventScroll:true})});
 $('tour').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&ti<tl.length-1)tourGo(ti+1);else if(e.key==='ArrowLeft'&&ti)tourGo(ti-1);else return;e.preventDefault()});
 addEventListener('resize',()=>tourPlace(true));addEventListener('scroll',()=>tourPlace(),{passive:true});if(document.fonts)document.fonts.ready.then(()=>tourPlace(true));
