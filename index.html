@@ -110,7 +110,7 @@ main{display:flex;flex-direction:column}
 </style>
 <section class="sign" aria-label="課題">
 <div id="intro"><span id="phase"></span><h2 id="mt"></h2><p id="ms"></p><p id="cl"></p></div>
-<div id="todo"><div id="list"><h3>やること</h3><ol id="steps"></ol></div><div class="row" id="acts"><button id="hbtn">ヒントを見る</button><button id="undo">1つ戻す</button><button id="reset">最初から</button></div></div>
+<div id="todo"><div id="list"><h3>やること</h3><ol id="steps"></ol></div><div class="row" id="acts"><button id="hbtn">ヒントを見る</button><button id="undo">1つ戻す</button><button id="reset">最初から</button><button id="guide" class="go" hidden>案内を再開する</button></div></div>
 <div id="hint" hidden></div>
 <div id="win" hidden role="status"></div>
 </section>
@@ -188,9 +188,11 @@ dialog .go{background:var(--ink);color:var(--bg)}
 <style>
 #tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border-radius:0;background:none;overflow:hidden}
 #tour::backdrop{background:none}
-#tour.live{z-index:20;pointer-events:none}#tour.live #card{pointer-events:auto}#tour.live #arr{pointer-events:none}
+#tour.live{z-index:20;pointer-events:none}#tour.live #card{pointer-events:auto}#tour.live #spot{transition:none}#tour.live #arr{pointer-events:none}
 #card code{background:var(--black);color:#fff;border-radius:4px;padding:2px 8px;font-size:15px;font-weight:600}#card .note{margin-top:8px;padding:6px 10px;border-left:4px solid #d8200f;background:var(--soft);font-size:15px}
-#card:focus{outline:0}#card.nudge{animation:nudge .3s}@keyframes nudge{30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+#card:focus{outline:0}#ty{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--sign);color:var(--black);font-weight:700}#ty b{font-weight:900!important;background:var(--black);color:var(--sign);border-radius:4px;padding:0 8px;font-size:14px}
+#tour.wait #tskip{background:none;font-weight:500;text-decoration:underline}#tour.wait #spot{animation:turn 1.2s ease-in-out infinite alternate}@keyframes turn{100%{outline-width:7px}}
+#card.nudge{animation:nudge .3s}@keyframes nudge{30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
 #spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px #000000b8;outline:3px solid var(--sign);transition:left .3s,top .3s,width .3s,height .3s}
 #spot.no{outline:0}
 #card{position:fixed;width:min(540px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:3px solid var(--sign);border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px #0006}
@@ -200,7 +202,7 @@ dialog .go{background:var(--ink);color:var(--bg)}
 #card .go{background:var(--sign);color:var(--black)}#tc{white-space:nowrap}@media(max-width:480px){#tour.live #tc:not(:empty){flex:1 0 100%}}
 #arr{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--sign);transform:rotate(45deg)}
 </style>
-<dialog id="tour" aria-labelledby="th" aria-describedby="tp"><div id="spot"></div><div id="arr"></div><div id="card" tabindex="-1"><div aria-live="polite"><h3 id="th"></h3><p id="tp"></p><p id="tw" class="note" hidden></p></div><div class="row"><span id="tc"></span><button id="tskip">スキップ</button><button id="tback">戻る</button><button class="go" id="tnext">次へ</button></div></div></dialog>
+<dialog id="tour" aria-labelledby="th" aria-describedby="tp"><div id="spot"></div><div id="arr"></div><div id="card" tabindex="-1"><div aria-live="polite"><h3 id="th"></h3><p id="tp"></p><p id="ty" hidden></p><p id="tw" class="note" hidden></p></div><div class="row"><span id="tc"></span><button id="tskip">スキップ</button><button id="tback">戻る</button><button class="go" id="tnext">次へ</button></div></div></dialog>
 <dialog id="dlg"><h3 id="dt"></h3><p id="dh" style="font-size:15px;margin-top:4px"></p><input id="dn" aria-label="ファイル名" placeholder="ファイル名（例: news.txt）"><textarea id="dx" rows="8" aria-label="ファイルの内容" placeholder="ファイルの内容" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="row"><button class="go" id="ds">保存</button><button id="dc">キャンセル</button></div></dialog>
 
 <script id="engine">
@@ -449,7 +451,7 @@ function one(s,t,o){const c=t[0],a=t.slice(1),g=a.findIndex(x=>typeof x!=='strin
  if(c==='cat'){for(const p of a){if(!own(s.wt,p))fail(`cat: ${p}: No such file or directory`);o.push(['o',s.wt[p]])}return}
  if(c==='rm'){for(const p of a.filter(x=>x[0]!=='-')){if(!own(s.wt,p))fail(`rm: ${p}: No such file or directory`);delete s.wt[p]}return}
  if(c==='help'){o.push(['o',HELP]);return}
- fail(`command not found: ${c}`,own(C,c)?`gitのコマンドは git ${c} のように git から始めます。`:'help で使えるコマンドを確認できます。')}
+ fail(`command not found: ${c}`,/[！-～]/.test(c)?'全角の文字で入力されています。日本語入力を切って、半角で打ち直します。':own(C,c)?`gitのコマンドは git ${c} のように git から始めます。`:'help で使えるコマンドを確認できます。')}
 function run(s,l){let o=[],ok=true;let cur=[];try{if(/<(ファイル名|ブランチ名|リモート名|コミット|コミットの番号|メッセージ)>|\[オプション\]/.test(l))fail('書き方の < > や [ ] の部分が残っています','<ファイル名> は menu.txt のような実際の名前に、[オプション] は -m のような実際のオプションに置き換えます。');const t=tok(norm(l)),parts=[[]];for(const x of t)if(x.g==='&&')parts.push([]);else parts[parts.length-1].push(x);
   for(const p of parts){if(!p.length)continue;cur=p;const bk=clone(s);try{one(s,p,o)}catch(e){for(const k in s)delete s[k];Object.assign(s,bk);throw e}}}
  catch(e){ok=false;if(!(e instanceof E)){o.push(['e','内部エラー: '+e.message])}else{o.push(['e',e.message]);if(e.n)o.push(['n',e.n])}if(cur[0]==='git')s.used['!'+cur[1]]=(s.used['!'+cur[1]]||0)+1}
@@ -714,7 +716,7 @@ const M=()=>all.find(m=>m.id===S.m);
 const jp=t=>{let d=0,c='';const L=[[]];const cut=()=>{L[L.length-1].push(c);c=''};for(const x of t){if(x==='「'&&!d&&c.length>7)cut();c+=x;if(x==='「'||x==='（')d++;else if(x==='」'||x==='）')d--;if(d)continue;if(x==='。'){cut();L.push([])}else if(x==='、'&&c.length>5)cut()}
  if(c)L[L.length-1].push(c);return L.filter(l=>l.length).map(l=>`<span class="ln">${l.map(q=>`<span class="ph">${esc(q)}</span>`).join('')}</span>`).join('')};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function begin(id){S.off=0;S.m=id;S.s=M().init();S.s.used={};S.n=0;S.log=[];S.tip=[['n',id==='free'?'練習場を開きました。help で使えるコマンドが見られます。':M().intro?'画面の案内に沿って進めます。案内を閉じても、右上の使い方ボタンでもう一度出せます。':M().p?'実践です。使うコマンドを考えて、入力してみましょう。困ったら「ヒントを見る」を押します。':'「ステップ」を読んで、コマンドを下の欄に入力してみましょう。<ファイル名> などの部分は、実際の名前に置き換えます。']];hist=[];sel=null;hint=false;$('cmd').value='';render();if(M().intro)coach(0)}
+function begin(id){S.off=0;S.m=id;S.s=M().init();S.s.used={};S.n=0;S.log=[];S.tip=[['n',id==='free'?'練習場を開きました。help で使えるコマンドが見られます。':M().intro?'画面の案内に沿って進めます。案内を閉じても、「案内を再開する」でもう一度出せます。':M().p?'実践です。使うコマンドを考えて、入力してみましょう。困ったら「ヒントを見る」を押します。':'「ステップ」を読んで、コマンドを下の欄に入力してみましょう。<ファイル名> などの部分は、実際の名前に置き換えます。']];hist=[];sel=null;hint=false;$('cmd').value='';render();if(M().intro)coach(0)}
 const snap=()=>{hist.push(JSON.stringify([S.s,S.n]));if(hist.length>60)hist.shift()};
 function judge(){const a=S.n,q=M().st;judge0();for(let i=a;i<S.n;i++)S.tip.push(['p','✓ 達成: '+q[i].t]);if(S.n>a&&S.n<q.length){S.tip.push(['x','次は: '+q[S.n].t])}
  if(S.n>a&&S.n===q.length){$('cmd').blur();setTimeout(()=>{if(live&&$('tour').open)return;const w=$('win'),r=w.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)w.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},700)}}
@@ -769,7 +771,7 @@ function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
  const q=st[S.n],lv=+hint,learn=!m.p,show=!!q&&(learn||lv>0),H=z=>typeof z.h==='function'?z.h(s):z.h;
  $('phase').hidden=!st.length;$('phase').className=m.p?'p':m.intro?'i':'';$('phase').textContent=m.p?'実践':m.intro?'体験':'学ぶ';$('list').hidden=!st.length;
  $('cl').hidden=!st.length;$('cl').innerHTML=m.p?'ここまでに学んだコマンドを、自分で選んで使います。':'覚えるコマンド: '+[...new Set(st.filter(z=>z.h).flatMap(z=>Explain(H(z)).map(e=>e.rows[0][0])))].map(z=>`<code>${esc(z)}</code>`).join('');
- $('hbtn').hidden=!st.length||done||learn;$('hbtn').textContent=['ヒントを見る','答えを見る','ヒントを閉じる'][lv];$('undo').disabled=!hist.length;
+ $('hbtn').hidden=!st.length||done||learn;$('hbtn').textContent=['ヒントを見る','答えを見る','ヒントを閉じる'][lv];$('undo').disabled=!hist.length;$('guide').hidden=!(m.intro&&S.off&&!done);
  $('hint').hidden=!show;if(show){const R=e=>`<dl>${e.rows.map(([a,b,o])=>`<dt>${esc(a)}</dt><dd>${o?`<code>${esc(o)}</code> `:''}${esc(b)}</dd>`).join('')}</dl>`,full=learn||lv>1,nw=q.e&&s.wt[q.e.f]===undefined;
   $('hint').innerHTML=`<h3>${learn?`<span class="num">ステップ${S.n+1}</span><span>${esc(q.t)}</span>`:lv>1?'答え':'ヒント'}</h3>`+(q.w?`<p>${jp(q.w)}</p>`:'')+(q.e?`${q.w?'':nw?`<p>「ファイルの新規作成」で ${esc(q.e.f)} を作ります。</p>`:`<p>「ファイル」から ${esc(q.e.f)} を開いて編集し、保存します。</p>`}<div class="row">${nw?'<button class="go" id="newf2">ファイルの新規作成</button>':`<button class="go" data-f="${esc(q.e.f)}">${esc(q.e.f)} を開く</button>`}${full?'<button id="auto" style="background:var(--soft2,#ececec)">'+(nw?'代わりに作成する':'代わりに編集する')+'</button>':''}</div>`
    :learn?Explain(H(q)).map(e=>`<h4>コマンドの書き方</h4><code class="cmdl">${esc(e.syn).replace(/(&#34;)?(&#60;.*?&#62;|\[.*?\])(&#34;)?/g,(_,a='',b,c='')=>`<span style="white-space:nowrap">${a}<i>${b}</i>${c}</span>`)}</code>${R({rows:e.srows})}`).join('')
@@ -790,24 +792,24 @@ function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
 
 /* 使い方ガイド（「使い方」ボタンで開く）：対象を照らして、矢印つきの吹き出しで順に説明する */
 let ti=0,tl=[];
-/* 体験課題の案内：ステップごとに説明を出し、操作が終わると次へ進む。4つ目が1の項目は、本人の操作を待つ */
+/* 体験課題の案内：ステップごとに説明を出し、操作が終わると次へ進む。4つ目がある項目は、その操作が終わるのを待つ */
 let live=false,cn=0;const INP='#chips,#form';
-function coachSteps(){const K=c=>`<code>${esc(c)}</code>`,q=M().st[S.n],c=q&&q.h?K(typeof q.h==='function'?q.h(S.s):q.h):'',f=esc(G.keys(S.s.wt)[0]||''),sm=getComputedStyle($('mbtn')).display!=='none';return[[
+function coachSteps(n=S.n,cnt){const K=c=>`<code>${esc(c)}</code>`,q=M().st[n],c=q&&q.h?K(typeof q.h==='function'?q.h(S.s):q.h):'',f=esc(G.keys(S.s.wt)[0]||''),sm=getComputedStyle($('mbtn')).display!=='none',B=[[
   ['ようこそ','ここは、gitを実際に動かしながら学べる練習場です。まず、ファイルを1つ作って記録するまでを、一緒に体験しましょう。本物のファイルには影響しないので、失敗しても大丈夫です。'],
   ['やること','今回やることの一覧です。赤い丸が今のステップで、終わるとチェックが付きます。間違えたときは「1つ戻す」で戻せます。','#todo'],
   ['ステップ','今のステップの説明と、コマンドの書き方が出ます。迷ったらここを見ます。','#hint'],
-  ['git init で準備をする',`ここがコマンドの入力欄です。${c} と打って、「実行」を押してください。上に並ぶ候補を押しても入力できます。`,INP,1]],[
+  ['git init で準備をする',`ここがコマンドの入力欄です。${c} と打って、「実行」を押してください。上に並ぶ候補を押しても入力できます。`,INP,'git init を実行する']],[
   ['gitからの返事','打ったコマンドと、gitからの返事が黒い画面に出ます。すぐ上の帯は、日本語の補足です。','#out'],
   ['作業ツリーとステージができました','作業ツリーは、まだ記録していない変更が出る場所です。ステージは、次に記録するものを選んで置く場所です。','.two'],
   ['リポジトリもできました','記録がたまっていく場所です。今はまだ空っぽです。変更は「作業ツリー → ステージ → リポジトリ」の順に進みます。','#map,#info'],
-  ['ファイルを作る','では、お店のメニューを作ってみましょう。「ファイルの新規作成」を押してください。','#newf',1]],[
+  ['ファイルを作る','では、お店のメニューを作ってみましょう。「ファイルの新規作成」を押してください。','#newf','ファイルを作って保存する']],[
   ['作業ツリーに出ました',`作ったファイル（${f}）が、作業ツリーに出ました。まだgitには記録されていない変更です。`,'.two'],
-  ['git add でステージに移す',`このファイルを、次に記録するものとして選びます。${c} と打って、「実行」を押してください。`,INP,1]],[
+  ['git add でステージに移す',`このファイルを、次に記録するものとして選びます。${c} と打って、「実行」を押してください。`,INP,'git add を実行する']],[
   ['ステージに移りました',`${f} が、作業ツリーからステージに移りました。ステージにあるものが、次の記録に入ります。`,'.two'],
-  ['git commit で記録する',`説明を付けて記録します。${c} と打って、「実行」を押してください。" " の中が説明で、自分の言葉に変えてもかまいません。`,INP,1]],[
+  ['git commit で記録する',`説明を付けて記録します。${c} と打って、「実行」を押してください。" " の中が説明で、自分の言葉に変えてもかまいません。`,INP,'git commit を実行する']],[
   ['リポジトリに記録されました','記録（コミット）が1つ、駅になりました。記録するたびに、駅が右に増えていきます。電車がいる駅が、今いる場所です。','#map,#info'],
   ['課題一覧',`${sm?'このボタンで一覧が開きます。':''}ここから先は、「学ぶ」課題でコマンドを覚えて、「実践」課題で試します。この体験も、一覧からいつでもやり直せます。`,sm?'#mbtn':'#menu'],
-  ['体験はここまでです','「次へ」のボタンを押して、最初の課題に進みましょう。','#win']]][S.n]}
+  ['体験はここまでです','「次へ」のボタンを押して、最初の課題に進みましょう。','#win']]];return cnt?B.map(x=>x.length):B[n]}
 function coach(i){live=true;cn=S.n;tl=coachSteps();$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').classList.add('live');if(!$('tour').open)$('tour').show();tourGo(i<0?tl.length-1:i)}
 function coachSync(){if(!live||!$('tour').open)return;if(!M().intro)$('tour').close();else if(S.n!==cn)coach(S.n<cn?-1:0);else tourPlace()}
 function coachNote(t){$('tw').textContent=t;$('tw').hidden=false;tourPlace(true)}
@@ -831,18 +833,18 @@ function tourPlace(scroll){if(!$('tour').open)return;const q=tl[ti][2],sp=$('spo
  $('spot').classList.toggle('no',!q);
  if(!q){sp.left=W/2+'px';sp.top=H/2+'px';sp.width=sp.height='0px';set((W-w)/2,Math.max(M,(H-h)/2));return}
  let b=tourBox(q);
- if(scroll){const bh=b.b-b.t,need=bh+h+GAP+M*2;if(b.t<M||b.b>H-M||(b.b+GAP+h+M>H&&b.t-GAP-h<M)){if(getComputedStyle(document.querySelector(q)).position!=='sticky'){scrollTo({top:scrollY+b.t-Math.max(M,(H-need)/2+M),behavior:'instant'});b=tourBox(q)}}}
+ if(scroll){const bh=b.b-b.t,need=bh+h+GAP+M*2;if(b.t<M||b.b>H-M||(b.b+P+GAP+h+M>H&&b.t-P-GAP-h<M)){if(getComputedStyle(document.querySelector(q)).position!=='sticky'){scrollTo({top:scrollY+b.t-Math.max(M,(H-need)/2+M),behavior:'instant'});b=tourBox(q);if(b.b+P+GAP+h+M>H&&b.t-P-GAP-h<M){scrollTo({top:scrollY+b.b-(H-M),behavior:'instant'});b=tourBox(q)}}}}
  const l=Math.max(P,b.l-P),t=Math.max(P,b.t-P),r=Math.min(W-P,b.r+P),e=Math.min(H-P,b.b+P),mx=(l+r)/2,my=(t+e)/2;
  sp.left=l+'px';sp.top=t+'px';sp.width=Math.max(0,r-l)+'px';sp.height=Math.max(0,e-t)+'px';
  const x=cl(mx-w/2,M,W-w-M),y=cl(my-h/2,M,H-h-M),ax=cl(mx,x+24,x+w-24),ay=cl(my,y+24,y+h-24);
  if(e+GAP+h+M<=H)set(x,e+GAP,1,ax,e+GAP);else if(t-GAP-h>=M)set(x,t-GAP-h,1,ax,t-GAP);
  else if(r+GAP+w+M<=W)set(r+GAP,y,1,r+GAP,ay);else if(l-GAP-w>=M)set(l-GAP-w,y,1,l-GAP,ay);else set(x,H-h-M)}
-function tourGo(i){ti=i;const[a,b]=tl[i],z=tl.length-1;$('th').textContent=a;$('tp').innerHTML=b.replace(/git (add|commit|status)|「[^」]{1,12}」/g,'<b>$&</b>');$('tc').textContent=`${i+1} / ${z+1}`;$('tback').hidden=!i;$('tskip').hidden=i===z;$('tnext').textContent=i===z?'始める':i?'次へ':'見方を見る';$('tskip').textContent='スキップ';$('tw').hidden=true;$('tnext').hidden=false;
- if(live){const end=S.n>=M().st.length,w=tl[i][3];$('tc').textContent=end?'':`ステップ ${S.n+1} / ${M().st.length}`;$('tskip').hidden=end&&i===z;$('tskip').textContent='案内を閉じる';$('tnext').hidden=!!w;$('tnext').textContent=end&&i===z?'閉じる':!S.n&&!i?'始める':'次へ';
+function tourGo(i){ti=i;const[a,b]=tl[i],z=tl.length-1;$('th').textContent=a;$('tp').innerHTML=b.replace(/git (add|commit|status)|「[^」]{1,12}」/g,'<b>$&</b>');$('tc').textContent=`${i+1} / ${z+1}`;$('tback').hidden=!i;$('tskip').hidden=i===z;$('tnext').textContent=i===z?'始める':i?'次へ':'見方を見る';$('tskip').textContent='スキップ';$('tw').hidden=true;$('ty').hidden=true;$('tnext').hidden=false;$('tour').classList.remove('wait');
+ if(live){const end=S.n>=M().st.length,w=tl[i][3];{const N=coachSteps(S.n,1),sum=l=>l.reduce((a,b)=>a+b,0);$('tc').textContent=`${sum(N.slice(0,S.n))+i+1} / ${sum(N)}`}$('ty').hidden=!w;$('ty').innerHTML=w?`<b>あなたの番です</b><span>${esc(w)}と、次へ進みます。</span>`:'';$('tour').classList.toggle('wait',!!w);$('tskip').hidden=end&&i===z;$('tskip').textContent='案内を閉じる';$('tnext').hidden=!!w;$('tnext').textContent=end&&i===z?'閉じる':!S.n&&!i?'始める':'次へ';
   if(S.n===1)for(const q of['.two','#map'])if((tl[i][2]||'').startsWith(q)){const c=document.querySelector(q);c.classList.remove('born');void c.offsetWidth;c.classList.add('born')}}
  tourPlace(true);if(!$('tnext').hidden)$('tnext').focus({preventScroll:true});else if(tl[i][2]===INP&&innerWidth>=760)$('cmd').focus({preventScroll:true});else $('card').focus({preventScroll:true})}
-function tourOpen(){if(M().intro){S.off=0;coach(0);return}live=false;$('tour').classList.remove('live');tl=tourSteps();$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').showModal();tourGo(0)}
-$('tour').addEventListener('close',()=>{if($('tour').open)return;if(live){live=false;if(M().intro){S.off=1;save()}return}if(ti<tl.length-1)scrollTo({top:0,behavior:'instant'});else if(innerWidth>=760)$('cmd').focus({preventScroll:true})});
+function tourOpen(){if(M().intro){S.off=0;render();coach(0);return}live=false;$('tour').classList.remove('live');tl=tourSteps();$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').showModal();tourGo(0)}
+$('tour').addEventListener('close',()=>{if($('tour').open)return;if(live){live=false;if(M().intro){S.off=1;render()}return}if(ti<tl.length-1)scrollTo({top:0,behavior:'instant'});else if(innerWidth>=760)$('cmd').focus({preventScroll:true})});
 $('tour').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&ti<tl.length-1)tourGo(ti+1);else if(e.key==='ArrowLeft'&&ti)tourGo(ti-1);else return;e.preventDefault()});
 addEventListener('resize',()=>tourPlace(true));addEventListener('scroll',()=>tourPlace(),{passive:true});if(document.fonts)document.fonts.ready.then(()=>tourPlace(true));
 
@@ -855,7 +857,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.st');if(
  else if(d.c){const c=$('cmd'),v=c.value;let r;if(!v.trim())r=d.c;else if(/\s$/.test(v))r=v+d.c;else{const k=v.trim().split(/\s+/),l=k[k.length-1];r=d.c.startsWith(l)?v.slice(0,v.length-l.length)+d.c:v+' '+d.c}put(r+' ')}
  else switch(b.id){
  case'mbtn':b.setAttribute('aria-expanded',$('menu').classList.toggle('open'));break;
- case'help':tourOpen();break;
+ case'help':case'guide':tourOpen();break;
  case'tnext':if(ti<tl.length-1)tourGo(ti+1);else $('tour').close();break;
  case'tback':tourGo(ti-1);break;
  case'tskip':$('tour').close();break;
@@ -879,7 +881,7 @@ function boot(d){let q=d&&d.S;if(!q)try{q=JSON.parse(localStorage.getItem(KEY))}
  S={m:all[0].id,s:null,n:0,log:[],clear:q&&q.clear||{}};begin(all[0].id)}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S,hist:hist.slice(-10),cmd:$('cmd').value}));
-const go=d=>{boot(d);if(M().intro&&!live&&!S.off&&S.n<M().st.length)coach(0)};
+const go=d=>{boot(d);if(M().intro&&!live&&(!S.off||!S.n)&&S.n<M().st.length)tourOpen()};
 if(hot&&hot.ready)hot.ready(go);else go(hot&&hot.data);
 }
 </script>
