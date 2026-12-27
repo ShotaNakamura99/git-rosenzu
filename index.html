@@ -83,14 +83,14 @@ main{display:flex;flex-direction:column}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .sign button{background:#fff;color:var(--black)}.sign .go{background:var(--black);color:#fff}
 #hint{align-self:start;background:#fff;border-radius:8px;padding:12px 14px}
-#hint h3{font-size:17px;line-height:1.4;font-weight:900}#hint .num{display:table;background:var(--black);color:var(--sign);border-radius:6px;padding:2px 12px;margin-bottom:6px;font-size:20px}
+#hint h3{display:flex;align-items:center;gap:6px 12px;font-size:18px;line-height:1.4;font-weight:900;word-break:auto-phrase}#hint .num{flex:none;background:var(--black);color:var(--sign);border-radius:6px;padding:2px 12px;font-size:20px}
 #hint p{margin:4px 0 0;font-size:15px;max-width:none}
 #hint h4{margin:10px 0 0;font-size:13px;color:#565c66}#hint h4+.cmdl{margin-top:4px}#hint .cmdl i{font-style:normal;color:var(--sign)}#hint dd code{font-weight:600;background:#ececec;border-radius:4px;padding:0 6px}
 #hint .cmdl{display:block;background:var(--black);color:#fff;border-radius:6px;padding:8px 12px;margin-top:10px;font-weight:600;white-space:pre-wrap}
 #hint dl{display:grid;grid-template-columns:fit-content(48%) minmax(0,1fr);gap:3px 14px;margin:8px 0 0;font-size:14px;line-height:1.5}
 #hint dt{font:600 14px/1.5 var(--mono);overflow-wrap:anywhere}#hint dd{margin:0}
-#phase{display:inline-block;border-radius:4px;padding:2px 10px;margin-bottom:6px;font-size:13px;font-weight:900;line-height:1.5;background:var(--black);color:#fff}
-#phase.p,#menu .tag{background:#c81e0e;color:#fff}
+#phase,#todo h3{display:inline-block;border-radius:4px;padding:2px 10px;margin-bottom:6px;font-size:13px;font-weight:900;line-height:1.5;background:var(--black);color:#fff}
+#todo h3[hidden]{display:none}#phase.p,#menu .tag{background:#c81e0e;color:#fff}
 #menu .tag{display:inline-block;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;font-weight:900}
 #cl{font-size:14px}#cl code{display:inline-block;background:#fff;border-radius:4px;padding:1px 8px;margin:2px 4px 2px 0;font-weight:600}
 #win{background:var(--black);color:#fff;border-radius:8px;padding:14px 16px;grid-column:1/-1}
@@ -99,13 +99,15 @@ main{display:flex;flex-direction:column}
 #win:not([hidden]){animation:rise .35s ease-out}@keyframes rise{0%{transform:translateY(12px);opacity:0}}
 .vh{position:absolute;clip-path:inset(50%)}
 #win .go{background:var(--sign);color:var(--black)}
-@media(min-width:760px){.sign{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}#todo{grid-column:2;grid-row:1/3}#hint{grid-column:1}}
-@media(min-width:1200px){.sign{column-gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.2fr);grid-template-rows:auto}#todo{grid-row:1}#hint{grid-column:3}.sign h2{font-size:28px}}
+/* 実践(.p)ではヒントを開いてもボタンが動かないように、リストの位置を保つ */
+.sign.p #hint{order:1}.sign.p #win{order:2}
+@media(min-width:760px) and (max-width:1199px){.sign{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}#intro,#todo{grid-column:1}#hint,.sign:not(.p) #win{grid-column:2;grid-row:1/3;align-self:start}.sign.p #todo{grid-column:2;grid-row:1/3}.sign.p #hint{grid-column:1;grid-row:2}}
+@media(min-width:1200px){.sign{column-gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.85fr)}#intro,#hint,#todo{grid-row:1}#intro{grid-column:1}#hint{grid-column:2}#todo{grid-column:3}.sign:has(#hint[hidden]) #intro{grid-column:1/3}.sign h2{font-size:28px}}
 </style>
 <section class="sign" aria-label="課題">
 <div id="intro"><span id="phase"></span><h2 id="mt"></h2><p id="ms"></p><p id="cl"></p></div>
-<div id="todo"><ol id="steps"></ol><div class="row" id="acts"><button id="hbtn">ヒントを見る</button><button id="undo">1つ戻す</button><button id="reset">最初から</button></div></div>
 <div id="hint" hidden></div>
+<div id="todo"><h3 id="todoh">やること</h3><ol id="steps"></ol><div class="row" id="acts"><button id="hbtn">ヒントを見る</button><button id="undo">1つ戻す</button><button id="reset">最初から</button></div></div>
 <div id="win" hidden role="status"></div>
 </section>
 
@@ -181,9 +183,9 @@ dialog .go{background:var(--ink);color:var(--bg)}
 #tour::backdrop{background:none}
 #spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px #000000b8;outline:3px solid var(--sign);transition:left .3s,top .3s,width .3s,height .3s}
 #spot.no{outline:0}
-#card{position:fixed;width:min(380px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:3px solid var(--sign);border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px #0006}
+#card{position:fixed;width:min(540px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:3px solid var(--sign);border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px #0006}
 #card h3{font:900 19px/1.35 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;margin-bottom:6px}
-#card p{font-size:15px;line-height:1.65}
+#card p{font-size:16px;line-height:1.75;word-break:auto-phrase;line-break:strict}#card p b{font-weight:inherit;white-space:nowrap}
 #card .row{margin-top:14px}#tc{flex:1;font-size:13px;color:var(--sub)}
 #card .go{background:var(--sign);color:var(--black)}
 #arr{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--sign);transform:rotate(45deg)}
@@ -740,11 +742,11 @@ function render(){const m=M(),s=S.s,st=m.st,done=st.length&&S.n>=st.length;
  $('menu').innerHTML=Missions.map(g=>`<h3 style="--c:var(--c${g.c})">${g.g}</h3><ul style="--c:var(--c${g.c})">${g.l.map(q=>`<li class="${S.clear[q.id]?'ok':''}"><button data-m="${q.id}" ${q.id===S.m?'aria-current="true"':''}>${q.p?'<span class="tag">実践</span>':''}${q.id==='free'?'練習場を開く':q.t}${S.clear[q.id]?'<span style="position:absolute;clip-path:inset(50%)">（クリア済み）</span>':''}</button></li>`).join('')}</ul>`).join('');
  $('steps').innerHTML=st.map((q,i)=>`<li class="${i<S.n?i>=seenN?'ok new':'ok':i===S.n?'now':''}"><span>${esc(q.t)}</span>${i<S.n?'<span class="vh">（完了）</span>':''}</li>`).join('');seenN=S.n;
  const q=st[S.n],lv=+hint,learn=!m.p,show=!!q&&(learn||lv>0),H=z=>typeof z.h==='function'?z.h(s):z.h;
- $('phase').hidden=!st.length;$('phase').className=m.p?'p':'';$('phase').textContent=m.p?'実践':'学ぶ';
+ $('phase').hidden=!st.length;$('phase').className=m.p?'p':'';$('phase').textContent=m.p?'実践':'学ぶ';$('todoh').hidden=!st.length;document.querySelector('.sign').classList.toggle('p',!!m.p);
  $('cl').hidden=!st.length;$('cl').innerHTML=m.p?'ここまでに学んだコマンドを、自分で選んで使います。':'覚えるコマンド: '+[...new Set(st.filter(z=>z.h).flatMap(z=>Explain(H(z)).map(e=>e.rows[0][0])))].map(z=>`<code>${esc(z)}</code>`).join('');
  $('hbtn').hidden=!st.length||done||learn;$('hbtn').textContent=['ヒントを見る','答えを見る','ヒントを閉じる'][lv];$('undo').disabled=!hist.length;
  $('hint').hidden=!show;if(show){const R=e=>`<dl>${e.rows.map(([a,b,o])=>`<dt>${esc(a)}</dt><dd>${o?`<code>${esc(o)}</code> `:''}${esc(b)}</dd>`).join('')}</dl>`,full=learn||lv>1,nw=q.e&&s.wt[q.e.f]===undefined;
-  $('hint').innerHTML=`<h3>${learn?`<span class="num">ステップ${S.n+1}</span>`+esc(q.t):lv>1?'答え':'ヒント'}</h3>`+(q.w?`<p>${jp(q.w)}</p>`:'')+(q.e?`${q.w?'':nw?`<p>「ファイルの新規作成」で ${esc(q.e.f)} を作ります。</p>`:`<p>「ファイル」から ${esc(q.e.f)} を開いて編集し、保存します。</p>`}<div class="row">${nw?'<button class="go" id="newf2">ファイルの新規作成</button>':`<button class="go" data-f="${esc(q.e.f)}">${esc(q.e.f)} を開く</button>`}${full?'<button id="auto" style="background:var(--soft2,#ececec)">'+(nw?'代わりに作成する':'代わりに編集する')+'</button>':''}</div>`
+  $('hint').innerHTML=`<h3>${learn?`<span class="num">ステップ${S.n+1}</span><span>${esc(q.t)}</span>`:lv>1?'答え':'ヒント'}</h3>`+(q.w?`<p>${jp(q.w)}</p>`:'')+(q.e?`${q.w?'':nw?`<p>「ファイルの新規作成」で ${esc(q.e.f)} を作ります。</p>`:`<p>「ファイル」から ${esc(q.e.f)} を開いて編集し、保存します。</p>`}<div class="row">${nw?'<button class="go" id="newf2">ファイルの新規作成</button>':`<button class="go" data-f="${esc(q.e.f)}">${esc(q.e.f)} を開く</button>`}${full?'<button id="auto" style="background:var(--soft2,#ececec)">'+(nw?'代わりに作成する':'代わりに編集する')+'</button>':''}</div>`
    :learn?Explain(H(q)).map(e=>`<h4>コマンドの書き方</h4><code class="cmdl">${esc(e.syn).replace(/(&#34;)?(&#60;.*?&#62;|\[.*?\])(&#34;)?/g,(_,a='',b,c='')=>`<span style="white-space:nowrap">${a}<i>${b}</i>${c}</span>`)}</code>${R({rows:e.srows})}`).join('')
    :full?Explain(H(q)).map(e=>`<code class="cmdl">${esc(e.c)}</code>${R(e)}`).join('')
    :`<p>使うコマンドは${Explain(H(q)).length>1?'、順番に次のとおり':'次のもの'}です。</p>`+Explain(H(q)).map(e=>R({rows:e.rows.slice(0,1)})).join(''))}
@@ -764,14 +766,13 @@ const TKEY='git-rosenzu-tour';let ti=0,tl=[];
 function tourSteps(){const sm=getComputedStyle($('mbtn')).display!=='none',one=S.m===all[0].id&&S.n===0,q=innerWidth<760?'「?」':'「使い方」';
  const again=`この説明は、右上の${q}からいつでも見直せます。`;return[
  ['Git路線図へようこそ','gitのコマンドを、実際に打ちながら学べる練習場です。本物のファイルには影響しないので、失敗しても大丈夫です。まず、画面の見方を紹介します。'],
- ['課題','今やることが、上から順に並んでいます。赤い丸が、次にやることです。白い枠には、使うコマンドの書き方と意味が出ます。間違えたら「1つ戻す」で戻せます。',innerWidth<760?'#todo'+($('hint').hidden||$('todo').offsetHeight+$('hint').offsetHeight>innerHeight-340?'':',#hint'):document.querySelector('.sign').offsetHeight>innerHeight-330?'#todo':'.sign'],
+ ['課題','白い枠に、今のステップで使うコマンドの書き方と意味が出ます。「やること」の一覧では、赤い丸が今のステップです。間違えたら「1つ戻す」で戻せます。',innerWidth<760?'#todo'+($('hint').hidden||$('todo').offsetHeight+$('hint').offsetHeight>innerHeight-340?'':',#hint'):document.querySelector('.sign').offsetHeight>innerHeight-330?'#todo':'.sign'],
  ['ファイル','お店のホームページを作っているファイルです。名前を押すと、中身を見たり書き換えたりできます。新しく作るときは「ファイルの新規作成」を押します。','#rest'],
  ['作業ツリー','ファイルを書き換えると、まずここに出ます。まだ記録していない、作業中の変更です。','.two>div:first-child'],
  ['ステージ','次に記録するファイルを置く場所です。git add を実行すると、作業ツリーからここへ移ります。','.two>div:last-child'],
- ['コマンド入力欄','ここにgitのコマンドを打って、「実行」を押します。上の候補を順に押すだけでも組み立てられます。結果は黒い画面に、その説明は黒い画面のすぐ上に出ます。','#chips,#form'],
  ['リポジトリ（コミットの履歴）','記録した変更がたまる場所です。git commit を実行すると、ステージの変更が新しい駅（コミット）になります。電車がいる駅が、今いる場所（HEAD）です。','#map,#info'],
- ['課題一覧',`${sm?'このボタンで一覧が開きます。':''}各章は「学ぶ」課題でコマンドを覚えてから、「実践」課題で試す流れです。初めての方は、上から順に進めるのがおすすめです。`,sm?'#mbtn':'#menu'],
- one?['さっそく始めましょう','最初のコマンドは git status です。この欄に打って、「実行」を押してみましょう。'+again,'#form']:['準備ができました','課題の続きに進みましょう。'+again]]}
+ ['課題一覧',`${sm?'このボタンで一覧が開きます。':''}各章は「学ぶ」課題でコマンドを覚えてから、「実践」課題で試す流れです。初めての方は、上から順に進めるのがおすすめです。${again}`,sm?'#mbtn':'#menu'],
+ ['コマンド入力欄','ここにgitのコマンドを打って「実行」を押すと、結果が黒い画面に出ます。上の候補を順に押しても組み立てられます。'+(one?'では、最初のコマンド git status を打って、「実行」を押してみましょう。':'では、課題の続きに進みましょう。'),'#chips,#form']]}
 function tourBox(q){const r=[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect());return{l:Math.min(...r.map(b=>b.left)),t:Math.min(...r.map(b=>b.top)),r:Math.max(...r.map(b=>b.right)),b:Math.max(...r.map(b=>b.bottom))}}
 function tourPlace(scroll){if(!$('tour').open)return;const q=tl[ti][2],sp=$('spot').style,c=$('card'),W=document.documentElement.clientWidth,H=innerHeight,w=c.offsetWidth,h=c.offsetHeight,P=5,GAP=18,M=12;
  const set=(x,y,side,ax,ay)=>{c.style.left=x+'px';c.style.top=y+'px';$('arr').hidden=!side;if(side){$('arr').style.left=ax+'px';$('arr').style.top=ay+'px'}},cl=(v,a,b)=>Math.max(a,Math.min(v,b));
@@ -784,10 +785,10 @@ function tourPlace(scroll){if(!$('tour').open)return;const q=tl[ti][2],sp=$('spo
  const x=cl(mx-w/2,M,W-w-M),y=cl(my-h/2,M,H-h-M),ax=cl(mx,x+24,x+w-24),ay=cl(my,y+24,y+h-24);
  if(e+GAP+h+M<=H)set(x,e+GAP,1,ax,e+GAP);else if(t-GAP-h>=M)set(x,t-GAP-h,1,ax,t-GAP);
  else if(r+GAP+w+M<=W)set(r+GAP,y,1,r+GAP,ay);else if(l-GAP-w>=M)set(l-GAP-w,y,1,l-GAP,ay);else set(x,H-h-M)}
-function tourGo(i){ti=i;const[a,b]=tl[i],z=tl.length-1;$('th').textContent=a;$('tp').innerHTML=jp(b);$('tc').textContent=`${i+1} / ${z+1}`;$('tback').hidden=!i;$('tskip').hidden=i===z;$('tnext').textContent=i===z?'始める':i?'次へ':'見方を見る';tourPlace(true);$('tnext').focus({preventScroll:true})}
+function tourGo(i){ti=i;const[a,b]=tl[i],z=tl.length-1;$('th').textContent=a;$('tp').innerHTML=b.replace(/git (add|commit|status)|「[^」]{1,12}」/g,'<b>$&</b>');$('tc').textContent=`${i+1} / ${z+1}`;$('tback').hidden=!i;$('tskip').hidden=i===z;$('tnext').textContent=i===z?'始める':i?'次へ':'見方を見る';tourPlace(true);$('tnext').focus({preventScroll:true})}
 function tourOpen(){tl=tourSteps();$('menu').classList.remove('open');$('mbtn').setAttribute('aria-expanded',false);$('tour').showModal();tourGo(0)}
 function tourFirst(){let seen=null;try{seen=localStorage.getItem(TKEY)}catch(e){}if(!seen)tourOpen()}
-$('tour').addEventListener('close',()=>{try{localStorage.setItem(TKEY,'1')}catch(e){}if(ti<tl.length-1)scrollTo({top:0,behavior:'instant'})});
+$('tour').addEventListener('close',()=>{try{localStorage.setItem(TKEY,'1')}catch(e){}if(ti<tl.length-1)scrollTo({top:0,behavior:'instant'});else if(innerWidth>=760)$('cmd').focus({preventScroll:true})});
 $('tour').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&ti<tl.length-1)tourGo(ti+1);else if(e.key==='ArrowLeft'&&ti)tourGo(ti-1);else return;e.preventDefault()});
 addEventListener('resize',()=>tourPlace(true));addEventListener('scroll',()=>tourPlace(),{passive:true});if(document.fonts)document.fonts.ready.then(()=>tourPlace(true));
 
